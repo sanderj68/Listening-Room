@@ -149,6 +149,9 @@ button:active {
 .album-list { display: grid; gap: 12px; margin-top: 18px; }
 .manage-actions { display: flex; gap: 12px; }
 .manage-actions button { flex: 1; min-height: 68px; padding: 12px 6px; font-size: 16px; }
+.data-actions { display: flex; gap: 12px; margin-top: 12px; }
+.data-actions button { flex: 1; min-height: 56px; padding: 12px 8px; font-size: 15px; }
+.data-help { margin: 12px 0 0; color: #786d5b; font-size: 14px; line-height: 1.45; }
 .album-card { background: white; border-radius: 14px; padding: 18px; box-shadow: 0 3px 10px #0001; }
 .album-card h3 { margin: 0 0 6px; }
 .album-card p { margin: 4px 0 12px; color: #786d5b; }
@@ -269,6 +272,12 @@ footer {
       <button class="collection" onclick="openAddAlbum()">ADD ALBUM</button>
       <button class="current" onclick="openSavedAlbums()">SAVED ALBUMS</button>
     </div>
+    <div class="data-actions">
+      <button class="all" onclick="exportLibrary()">EXPORT LIBRARY</button>
+      <button class="filtered" onclick="document.getElementById('importLibraryFile').click()">IMPORT LIBRARY</button>
+      <input id="importLibraryFile" type="file" accept=".json,application/json" onchange="importLibrary(event)" style="display:none">
+    </div>
+    <p class="data-help">Move your albums between devices with a library backup file. Importing replaces the albums on this device.</p>
     <button class="back-button" onclick="goHome()">BACK TO HOME</button>
   </section>
 
@@ -426,6 +435,102 @@ function getMetadataOptions() {
   } catch (error) {
     return {};
   }
+}
+function exportLibrary() {
+  const backup = {
+    app: "Listening Room",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    albums: getAlbums(),
+    metadataOptions: getMetadataOptions()
+  };
+  const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "listening-room-library-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+function validateLibraryBackup(data) {
+  if (!data || data.app !== "Listening Room" || data.version !== 1 || !Array.isArray(data.albums)) {
+    throw new Error("This file is not a supported Listening Room library backup.");
+  }
+  const albums = data.albums.map(function (album, index) {
+    if (!album || typeof album !== "object" || Array.isArray(album) ||
+        typeof album.artist !== "string" || !album.artist.trim() ||
+        typeof album.albumTitle !== "string" || !album.albumTitle.trim() ||
+        !["Current", "Collection"].includes(album.status)) {
+      throw new Error("Album " + (index + 1) + " is missing a valid artist, title, or status.");
+    }
+    if (album.rating !== null && album.rating !== undefined &&
+        (!Number.isInteger(album.rating) || album.rating < 1 || album.rating > 5)) {
+      throw new Error("Album " + (index + 1) + " has an invalid rating.");
+    }
+    const cleanAlbum = {
+      artist: album.artist.trim(),
+      albumTitle: album.albumTitle.trim(),
+      status: album.status,
+      year: typeof album.year === "string" || typeof album.year === "number" ? String(album.year) : "",
+      format: typeof album.format === "string" ? album.format : "",
+      notes: typeof album.notes === "string" ? album.notes : "",
+      rating: album.rating == null ? null : album.rating
+    };
+    ["genre", "subgenre", "tags"].forEach(function (field) {
+      const values = Array.isArray(album[field]) ? album[field] : (typeof album[field] === "string" ? [album[field]] : []);
+      cleanAlbum[field] = values.filter(function (value) { return typeof value === "string" && value.trim(); })
+        .map(function (value) { return value.trim(); });
+    });
+    return cleanAlbum;
+  });
+  const options = data.metadataOptions && typeof data.metadataOptions === "object" && !Array.isArray(data.metadataOptions)
+    ? data.metadataOptions : {};
+  const cleanOptions = {};
+  ["genres", "subgenres", "tags", "moods"].forEach(function (key) {
+    cleanOptions[key] = Array.isArray(options[key])
+      ? options[key].filter(function (value) { return typeof value === "string" && value.trim(); }).map(function (value) { return value.trim(); })
+      : [];
+  });
+  return { albums: albums, metadataOptions: cleanOptions };
+}
+function importLibrary(event) {
+  const input = event.target;
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    try {
+      const imported = validateLibraryBackup(JSON.parse(reader.result));
+      if (!confirm("Import " + imported.albums.length + " album" + (imported.albums.length === 1 ? "" : "s") +
+          "? This will replace the library and metadata suggestions on this device.")) return;
+      const previousAlbums = localStorage.getItem("listeningRoomAlbums");
+      const previousOptions = localStorage.getItem("listeningRoomMetadataOptions");
+      try {
+        localStorage.setItem("listeningRoomAlbums", JSON.stringify(imported.albums));
+        localStorage.setItem("listeningRoomMetadataOptions", JSON.stringify(imported.metadataOptions));
+      } catch (error) {
+        if (previousAlbums === null) localStorage.removeItem("listeningRoomAlbums");
+        else localStorage.setItem("listeningRoomAlbums", previousAlbums);
+        if (previousOptions === null) localStorage.removeItem("listeningRoomMetadataOptions");
+        else localStorage.setItem("listeningRoomMetadataOptions", previousOptions);
+        throw error;
+      }
+      renderMetadataSuggestions();
+      openManageAlbums();
+      alert("Library imported successfully.");
+    } catch (error) {
+      alert("Could not import the library: " + (error.message || "Please choose a valid backup file."));
+    } finally {
+      input.value = "";
+    }
+  };
+  reader.onerror = function () {
+    alert("Could not read that file. Please try again.");
+    input.value = "";
+  };
+  reader.readAsText(file);
 }
 function renderMetadataSuggestions() {
   const savedOptions = getMetadataOptions();

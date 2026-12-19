@@ -186,6 +186,9 @@ textarea { min-height: 110px; resize: vertical; }
 .filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
 .filter-option { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 18px; background: #fff4dc; }
 .filter-option input { width: auto; margin: 0; }
+.filter-subtitle { margin: 4px 0 8px; font-size: 14px; font-weight: bold; }
+.year-options { margin-bottom: 12px; }
+.specific-years summary { margin: 8px 0; cursor: pointer; font-weight: bold; }
 #changeFiltersButton { display: block; margin: 12px auto 0; }
 
 footer {
@@ -260,7 +263,8 @@ footer {
     </div>
 
     <div id="filteredChoicePicker" class="placeholder" style="display:none;">
-      <p>Choose one or more values. Choices within a section match any selected value; different sections must all match.</p>
+      <p>Leave a section unticked to allow every value in that section. Within a section, selected values match any choice; across sections, all selected sections must match.</p>
+      <p>Christmas-tagged albums are excluded by default. Tick Christmas under Tags to include them.</p>
       <div id="filterOptions"></div>
       <button id="chooseFilteredAlbumButton" class="filtered" onclick="chooseFilteredAlbum()">CHOOSE ALBUM</button>
     </div>
@@ -721,6 +725,10 @@ function openScreen(name) {
 
 const albumRatingWeights = { 1: 0.25, 2: 1, 3: 3, 4: 6, 5: 10 };
 let activePickerCategory = "Current";
+function hasChristmasTag(album) {
+  return getMetadataValues(album.tags).concat(getMetadataValues(album.mood))
+    .some(function (tag) { return tag.toLowerCase() === "christmas"; });
+}
 function getAlbumRating(album) {
   return Number.isInteger(album.rating) && albumRatingWeights[album.rating]
     ? album.rating : 4;
@@ -761,9 +769,64 @@ function showFilterPicker() {
 function getAlbumFilterValues(album, field) {
   if (["genre", "subgenre", "tags"].includes(field)) return getMetadataValues(album[field]);
   if (field === "rating") return [String(getAlbumRating(album))];
+  if (field === "yearChoice") {
+    const year = album.year === undefined || album.year === null ? "" : String(album.year).trim();
+    if (!year) return [];
+    const values = ["year:" + year];
+    if (/^\d{4}$/.test(year)) values.push("decade:" + (Math.floor(Number(year) / 10) * 10));
+    return values;
+  }
   const value = album[field];
   return value === undefined || value === null || String(value).trim() === ""
     ? [] : [String(value).trim()];
+}
+function appendYearFilterOptions(container, values, valuePrefix, labelForValue) {
+  const options = document.createElement("div");
+  options.className = "filter-options year-options";
+  values.forEach(function (value) {
+    const label = document.createElement("label");
+    label.className = "filter-option";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "filter-choice";
+    checkbox.dataset.field = "yearChoice";
+    checkbox.dataset.value = valuePrefix + value;
+    label.append(checkbox, document.createTextNode(labelForValue(value)));
+    options.appendChild(label);
+  });
+  container.appendChild(options);
+}
+function renderYearFilterGroup(albums, container) {
+  const years = [];
+  albums.forEach(function (album) {
+    const value = album && album.year !== undefined && album.year !== null ? String(album.year).trim() : "";
+    if (value && !years.includes(value)) years.push(value);
+  });
+  if (years.length === 0) return;
+  years.sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }); });
+  const decades = Array.from(new Set(years.filter(function (year) { return /^\d{4}$/.test(year); })
+    .map(function (year) { return Math.floor(Number(year) / 10) * 10; })))
+    .sort(function (a, b) { return a - b; });
+  const group = document.createElement("fieldset");
+  group.className = "filter-group";
+  const legend = document.createElement("legend");
+  legend.textContent = "Year";
+  group.appendChild(legend);
+  if (decades.length > 0) {
+    const decadeTitle = document.createElement("p");
+    decadeTitle.className = "filter-subtitle";
+    decadeTitle.textContent = "Decades";
+    group.appendChild(decadeTitle);
+    appendYearFilterOptions(group, decades, "decade:", function (decade) { return decade + "s"; });
+  }
+  const specificYears = document.createElement("details");
+  specificYears.className = "specific-years";
+  const summary = document.createElement("summary");
+  summary.textContent = decades.length > 0 ? "Choose individual years" : "Years";
+  specificYears.appendChild(summary);
+  appendYearFilterOptions(specificYears, years, "year:", function (year) { return year; });
+  group.appendChild(specificYears);
+  container.appendChild(group);
 }
 function renderFilterOptions() {
   const albums = getAlbums().filter(function (album) {
@@ -785,11 +848,15 @@ function renderFilterOptions() {
     { key: "genre", label: "Genre" },
     { key: "subgenre", label: "Subgenre" },
     { key: "tags", label: "Tags" },
-    { key: "year", label: "Year" },
+    { key: "yearChoice", label: "Year" },
     { key: "format", label: "Format" }
   ];
   const ratingNames = { 1: "1 star - No Rotation", 2: "2 stars - Not Keen", 3: "3 stars - Occasional Rotation", 4: "4 stars - Regular Rotation (includes unrated)", 5: "5 stars - Favourite" };
   fields.forEach(function (field) {
+    if (field.key === "yearChoice") {
+      renderYearFilterGroup(albums, container);
+      return;
+    }
     const values = [];
     albums.forEach(function (album) {
       getAlbumFilterValues(album, field.key).forEach(function (value) {
@@ -828,6 +895,7 @@ function pickAnotherAlbum() {
   }
   const eligibleAlbums = getAlbums().filter(function (album) {
     if (!album) return false;
+    if (hasChristmasTag(album)) return false;
     const status = String(album.status).toLowerCase();
     if (activePickerCategory === "All Albums") {
       return status === "current" || status === "collection";
@@ -845,6 +913,7 @@ function chooseFilteredAlbum() {
   });
   const eligibleAlbums = getAlbums().filter(function (album) {
     if (!album || !["current", "collection"].includes(String(album.status).toLowerCase())) return false;
+    if (hasChristmasTag(album) && !(selected.tags || []).includes("christmas")) return false;
     return Object.keys(selected).every(function (field) {
       return getAlbumFilterValues(album, field).some(function (value) {
         return selected[field].includes(value.toLowerCase());

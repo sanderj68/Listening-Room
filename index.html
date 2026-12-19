@@ -146,6 +146,39 @@ button:active {
   box-shadow: 0 3px 10px #0001;
 }
 
+.album-list { display: grid; gap: 12px; margin-top: 18px; }
+.manage-actions { display: flex; gap: 12px; }
+.manage-actions button { flex: 1; min-height: 68px; padding: 12px 6px; font-size: 16px; }
+.album-card { background: white; border-radius: 14px; padding: 18px; box-shadow: 0 3px 10px #0001; }
+.album-card h3 { margin: 0 0 6px; }
+.album-card p { margin: 4px 0 12px; color: #786d5b; }
+.album-actions { display: flex; gap: 10px; }
+.album-actions button { flex: 1; min-height: 48px; padding: 10px; font-size: 15px; }
+.delete-button { background: #75412c; }
+input, select, textarea { display: block; width: 100%; margin: 6px 0 16px; padding: 12px; border: 1px solid #c9bda7; border-radius: 8px; font: inherit; }
+textarea { min-height: 110px; resize: vertical; }
+.status-buttons { display: flex; gap: 10px; }
+.status-buttons button { flex: 1; min-height: 54px; padding: 12px; }
+.status-buttons button:first-child { background: var(--teal); }
+.status-buttons button:last-child { background: var(--orange); }
+.status-buttons button.selected { outline: 4px solid var(--mustard); outline-offset: 2px; filter: brightness(1.08); }
+.rating-stars { display: flex; gap: 8px; }
+.rating-stars button { min-height: 48px; padding: 8px 14px; background: var(--mustard); color: var(--dark); }
+.rating-stars button.selected { background: var(--orange); color: var(--white); }
+.metadata-entry-row { display: flex; gap: 8px; align-items: stretch; }
+.metadata-entry-row input { flex: 1; min-width: 0; margin-bottom: 8px; }
+.metadata-add { min-height: 46px; padding: 10px 14px; background: var(--teal); font-size: 14px; }
+.metadata-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.metadata-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 18px; background: #e5f1e9; color: var(--dark); }
+.metadata-chip button { min-height: 28px; padding: 2px 8px; background: var(--orange); font-size: 14px; }
+#pickAgainButton { display: block; margin: 16px auto 0; }
+.filter-group { margin: 0 0 16px; padding: 12px 14px; border: 1px solid #d8cdb8; border-radius: 10px; }
+.filter-group legend { padding: 0 6px; font-weight: bold; }
+.filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-option { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 18px; background: #fff4dc; }
+.filter-option input { width: auto; margin: 0; }
+#changeFiltersButton { display: block; margin: 12px auto 0; }
+
 footer {
   text-align: center;
   color: #8c806d;
@@ -175,23 +208,23 @@ footer {
 
   <section id="home">
     <div class="home-buttons">
-      <button class="current" onclick="openScreen('Current')">
+      <button class="current" onclick="openCurrentPicker()">
         CURRENT
       </button>
 
-      <button class="collection" onclick="openScreen('Collection')">
+      <button class="collection" onclick="openWeightedPicker('Collection')">
         COLLECTION
       </button>
 
-      <button class="all" onclick="openScreen('All Albums')">
+      <button class="all" onclick="openWeightedPicker('All Albums')">
         ALL ALBUMS
       </button>
 
-      <button class="filtered" onclick="openScreen('Filtered Choice')">
+      <button class="filtered" onclick="openFilteredChoice()">
         FILTERED CHOICE
       </button>
 
-      <button class="manage" onclick="openScreen('Manage Albums')">
+      <button class="manage" onclick="openManageAlbums()">
         MANAGE ALBUMS
       </button>
     </div>
@@ -201,15 +234,133 @@ footer {
     <h2 id="screenTitle"></h2>
     <div class="stripes"></div>
 
-    <div class="placeholder">
+    <div id="genericScreenContent" class="placeholder">
       <p id="screenDescription"></p>
       <p>We're building this section next.</p>
+    </div>
+
+    <div id="currentAlbumResult" class="placeholder" style="display:none;">
+      <p id="currentPickMessage"></p>
+      <div id="currentAlbumDetails" style="display:none;">
+        <h3 id="pickedAlbumTitle"></h3>
+        <p id="pickedAlbumArtist"></p>
+        <p id="pickedAlbumRating"></p>
+      </div>
+      <button id="pickAgainButton" class="collection" onclick="pickAnotherAlbum()">PICK ANOTHER ALBUM</button>
+      <button id="changeFiltersButton" class="current" style="display:none;" onclick="showFilterPicker()">CHANGE FILTERS</button>
+    </div>
+
+    <div id="filteredChoicePicker" class="placeholder" style="display:none;">
+      <p>Choose one or more values. Choices within a section match any selected value; different sections must all match.</p>
+      <div id="filterOptions"></div>
+      <button id="chooseFilteredAlbumButton" class="filtered" onclick="chooseFilteredAlbum()">CHOOSE ALBUM</button>
     </div>
 
     <button class="back-button" onclick="goHome()">
       ← BACK TO HOME
     </button>
   </section>
+
+  <section id="manageAlbums" style="display:none;">
+    <h2>MANAGE ALBUMS</h2>
+    <div class="stripes"></div>
+    <p id="manageAlbumCount"></p>
+    <div class="manage-actions">
+      <button class="collection" onclick="openAddAlbum()">ADD ALBUM</button>
+      <button class="current" onclick="openSavedAlbums()">SAVED ALBUMS</button>
+    </div>
+    <button class="back-button" onclick="goHome()">BACK TO HOME</button>
+  </section>
+
+  <section id="savedAlbums" style="display:none;">
+    <h2>SAVED ALBUMS</h2>
+    <div class="stripes"></div>
+    <p id="albumCount"></p>
+    <div id="albumList" class="album-list"></div>
+    <button class="back-button" onclick="openManageAlbums()">BACK TO MANAGE ALBUMS</button>
+  </section>
+
+<section id="addAlbum" style="display:none;">
+  <h2 id="albumFormTitle">ADD ALBUM</h2>
+  <div class="stripes"></div>
+
+  <div class="placeholder">
+
+    <h3>ESSENTIAL DETAILS</h3>
+
+    <label for="artist"><strong>Artist *</strong></label>
+    <input type="text" id="artist" placeholder="Enter artist name">
+
+    <label for="albumTitle"><strong>Album Title *</strong></label>
+    <input type="text" id="albumTitle" placeholder="Enter album title">
+
+    <label><strong>Status *</strong></label>
+    <div class="status-buttons">
+      <button type="button" aria-pressed="false" onclick="selectStatus('Current')">CURRENT</button>
+      <button type="button" aria-pressed="false" onclick="selectStatus('Collection')">COLLECTION</button>
+    </div>
+    <p id="selectedStatus">Please select a status</p>
+
+    <div id="artworkPreview">
+      Artwork will be added automatically later.
+    </div>
+
+    <h3>ALBUM DETAILS</h3>
+
+    <label><strong>Your Rating</strong></label>
+    <div id="ratingStars" class="rating-stars">
+      <button type="button" onclick="selectRating(1)">☆</button>
+      <button type="button" onclick="selectRating(2)">☆</button>
+      <button type="button" onclick="selectRating(3)">☆</button>
+      <button type="button" onclick="selectRating(4)">☆</button>
+      <button type="button" onclick="selectRating(5)">☆</button>
+    </div>
+    <p id="ratingDescription">Not yet rated (treated as 4 stars)</p>
+
+    <label for="genre"><strong>Genre</strong></label>
+    <div class="metadata-entry-row">
+      <input type="text" id="genre" list="genreOptions" placeholder="Type a genre or choose a suggestion">
+      <button type="button" class="metadata-add" onclick="addMetadataValue('genre')">ADD</button>
+    </div>
+    <datalist id="genreOptions"></datalist>
+    <div id="genreValues" class="metadata-chips"></div>
+
+    <label for="subgenre"><strong>Subgenre</strong></label>
+    <div class="metadata-entry-row">
+      <input type="text" id="subgenre" list="subgenreOptions" placeholder="Type a subgenre or choose a suggestion">
+      <button type="button" class="metadata-add" onclick="addMetadataValue('subgenre')">ADD</button>
+    </div>
+    <datalist id="subgenreOptions"></datalist>
+    <div id="subgenreValues" class="metadata-chips"></div>
+
+    <label for="tags"><strong>Tags</strong></label>
+    <div class="metadata-entry-row">
+      <input type="text" id="tags" list="tagOptions" placeholder="Type a tag or choose a suggestion">
+      <button type="button" class="metadata-add" onclick="addMetadataValue('tags')">ADD</button>
+    </div>
+    <datalist id="tagOptions"></datalist>
+    <div id="tagsValues" class="metadata-chips"></div>
+
+    <label for="year"><strong>Year</strong></label>
+    <input type="number" id="year" placeholder="Release year">
+
+    <label for="format"><strong>Format</strong></label>
+    <select id="format">
+      <option value="">Not specified</option>
+      <option>Vinyl</option>
+      <option>CD</option>
+      <option>Digital</option>
+    </select>
+
+    <label for="notes"><strong>Notes</strong></label>
+    <textarea id="notes" placeholder="Add your thoughts about this album"></textarea>
+
+  </div>
+
+  <button id="saveAlbumButton" class="collection" onclick="addAlbum()">ADD ALBUM</button>
+  <button class="back-button" onclick="backFromAlbumForm()">← BACK TO HOME</button>
+</section>
+
 
 </main>
 
@@ -218,9 +369,230 @@ footer {
 </footer>
 
 <script>
+function openAddAlbum() {
+  document.getElementById("home").style.display = "none";
+  document.getElementById("screen").style.display = "none";
+  document.getElementById("manageAlbums").style.display = "none";
+  document.getElementById("savedAlbums").style.display = "none";
+  document.getElementById("addAlbum").style.display = "block";
+  editingAlbumIndex = null;
+  document.getElementById("albumFormTitle").textContent = "ADD ALBUM";
+  document.getElementById("saveAlbumButton").textContent = "ADD ALBUM";
+  document.getElementById("artist").value = "";
+  document.getElementById("albumTitle").value = "";
+  document.getElementById("year").value = "";
+  document.getElementById("format").value = "";
+  document.getElementById("notes").value = "";
+  document.getElementById("genre").value = "";
+  document.getElementById("subgenre").value = "";
+  document.getElementById("tags").value = "";
+  selectedMetadataValues = { genre: [], subgenre: [], tags: [] };
+  renderAllMetadataValues();
+  renderMetadataSuggestions();
+  chosenStatus = "";
+  updateStatusDisplay();
+  selectedRating = null;
+  updateRatingDisplay();
+  document.getElementById("selectedStatus").textContent = "Please select a status";
+}
+function openManageAlbums() {
+  document.getElementById("home").style.display = "none";
+  document.getElementById("screen").style.display = "none";
+  document.getElementById("addAlbum").style.display = "none";
+  document.getElementById("savedAlbums").style.display = "none";
+  document.getElementById("manageAlbums").style.display = "block";
+  const albumCount = getAlbums().length;
+  document.getElementById("manageAlbumCount").textContent =
+    albumCount === 1 ? "1 album saved" : albumCount + " albums saved";
+}
+function openSavedAlbums() {
+  document.getElementById("home").style.display = "none";
+  document.getElementById("screen").style.display = "none";
+  document.getElementById("addAlbum").style.display = "none";
+  document.getElementById("manageAlbums").style.display = "none";
+  document.getElementById("savedAlbums").style.display = "block";
+  renderAlbums();
+}
+function getAlbums() {
+  try {
+    return JSON.parse(localStorage.getItem("listeningRoomAlbums")) || [];
+  } catch (error) {
+    return [];
+  }
+}
+function getMetadataOptions() {
+  try {
+    return JSON.parse(localStorage.getItem("listeningRoomMetadataOptions")) || {};
+  } catch (error) {
+    return {};
+  }
+}
+function renderMetadataSuggestions() {
+  const savedOptions = getMetadataOptions();
+  const tagSuggestions = (savedOptions.tags || []).concat(savedOptions.moods || []);
+  const optionLists = {
+    genreOptions: savedOptions.genres || [],
+    subgenreOptions: savedOptions.subgenres || [],
+    tagOptions: tagSuggestions.filter(function (value, index, values) {
+      return values.findIndex(function (saved) {
+        return String(saved).toLowerCase() === String(value).toLowerCase();
+      }) === index;
+    })
+  };
+  Object.keys(optionLists).forEach(function (listId) {
+    const list = document.getElementById(listId);
+    list.replaceChildren();
+    optionLists[listId].forEach(function (value) {
+      const option = document.createElement("option");
+      option.value = value;
+      list.appendChild(option);
+    });
+  });
+}
+let selectedMetadataValues = { genre: [], subgenre: [], tags: [] };
+function getMetadataValues(value) {
+  const values = Array.isArray(value) ? value : (value ? [value] : []);
+  return values.map(function (item) { return String(item).trim(); }).filter(Boolean);
+}
+function renderMetadataValues(field) {
+  const container = document.getElementById(field + "Values");
+  container.replaceChildren();
+  selectedMetadataValues[field].forEach(function (value, index) {
+    const chip = document.createElement("span");
+    chip.className = "metadata-chip";
+    const label = document.createElement("span");
+    label.textContent = value;
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "×";
+    removeButton.setAttribute("aria-label", "Remove " + value);
+    removeButton.addEventListener("click", function () {
+      selectedMetadataValues[field].splice(index, 1);
+      renderMetadataValues(field);
+    });
+    chip.append(label, removeButton);
+    container.appendChild(chip);
+  });
+}
+function renderAllMetadataValues() {
+  ["genre", "subgenre", "tags"].forEach(renderMetadataValues);
+}
+function addMetadataValue(field) {
+  const input = document.getElementById(field);
+  const value = input.value.trim();
+  if (!value) return;
+  const alreadyAdded = selectedMetadataValues[field].some(function (saved) {
+    return saved.toLowerCase() === value.toLowerCase();
+  });
+  if (!alreadyAdded) selectedMetadataValues[field].push(value);
+  input.value = "";
+  renderMetadataValues(field);
+}
+function saveMetadataSuggestions(album) {
+  const savedOptions = getMetadataOptions();
+  const fields = { genre: "genres", subgenre: "subgenres", tags: "tags" };
+  Object.keys(fields).forEach(function (field) {
+    const key = fields[field];
+    if (!Array.isArray(savedOptions[key])) savedOptions[key] = [];
+    getMetadataValues(album[field]).forEach(function (value) {
+      if (!savedOptions[key].some(function (saved) {
+        return String(saved).toLowerCase() === value.toLowerCase();
+      })) savedOptions[key].push(value);
+    });
+  });
+  localStorage.setItem("listeningRoomMetadataOptions", JSON.stringify(savedOptions));
+}
+function renderAlbums() {
+  const albums = getAlbums();
+  const list = document.getElementById("albumList");
+  list.replaceChildren();
+  document.getElementById("albumCount").textContent =
+    albums.length === 1 ? "1 album saved" : albums.length + " albums saved";
+
+  if (albums.length === 0) {
+    const emptyMessage = document.createElement("div");
+    emptyMessage.className = "placeholder";
+    emptyMessage.textContent = "No albums yet. Choose Add Album to get started.";
+    list.appendChild(emptyMessage);
+    return;
+  }
+
+  albums.forEach(function (album, index) {
+    const card = document.createElement("article");
+    card.className = "album-card";
+    const heading = document.createElement("h3");
+    heading.textContent = album.albumTitle || "Untitled album";
+    const details = document.createElement("p");
+    details.textContent = (album.artist || "Unknown artist") + " · " + (album.status || "No status") +
+      (album.year ? " · " + album.year : "") + (album.format ? " · " + album.format : "");
+    if (album.notes) {
+      const notes = document.createElement("p");
+      notes.textContent = "Notes: " + album.notes;
+      card.append(heading, details, notes);
+    } else {
+      card.append(heading, details);
+    }
+    const actions = document.createElement("div");
+    actions.className = "album-actions";
+    const editButton = document.createElement("button");
+    editButton.className = "current";
+    editButton.textContent = "EDIT";
+    editButton.addEventListener("click", function () { editAlbum(index); });
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "DELETE";
+    deleteButton.addEventListener("click", function () { deleteAlbum(index); });
+    actions.append(editButton, deleteButton);
+    card.append(actions);
+    list.appendChild(card);
+  });
+}
+let editingAlbumIndex = null;
+function editAlbum(index) {
+  const album = getAlbums()[index];
+  if (!album) return;
+  openAddAlbum();
+  editingAlbumIndex = index;
+  document.getElementById("albumFormTitle").textContent = "EDIT ALBUM";
+  document.getElementById("saveAlbumButton").textContent = "SAVE CHANGES";
+  document.getElementById("artist").value = album.artist || "";
+  document.getElementById("albumTitle").value = album.albumTitle || "";
+  document.getElementById("year").value = album.year || "";
+  document.getElementById("format").value = album.format || "";
+  document.getElementById("notes").value = album.notes || "";
+  const savedTags = getMetadataValues(album.tags);
+  getMetadataValues(album.mood).forEach(function (oldMood) {
+    if (!savedTags.some(function (tag) { return tag.toLowerCase() === oldMood.toLowerCase(); })) {
+      savedTags.push(oldMood);
+    }
+  });
+  selectedMetadataValues = {
+    genre: getMetadataValues(album.genre),
+    subgenre: getMetadataValues(album.subgenre),
+    tags: savedTags
+  };
+  renderAllMetadataValues();
+  selectedRating = Number.isInteger(album.rating) ? album.rating : null;
+  updateRatingDisplay();
+  chosenStatus = album.status || "";
+  updateStatusDisplay();
+}
+function deleteAlbum(index) {
+  if (!confirm("Delete this album?")) return;
+  const albums = getAlbums();
+  albums.splice(index, 1);
+  localStorage.setItem("listeningRoomAlbums", JSON.stringify(albums));
+  renderAlbums();
+}
 function openScreen(name) {
   document.getElementById("home").style.display = "none";
   document.getElementById("screen").style.display = "block";
+  document.getElementById("addAlbum").style.display = "none";
+  document.getElementById("manageAlbums").style.display = "none";
+  document.getElementById("savedAlbums").style.display = "none";
+  document.getElementById("genericScreenContent").style.display = "block";
+  document.getElementById("currentAlbumResult").style.display = "none";
+  document.getElementById("filteredChoicePicker").style.display = "none";
 
   document.getElementById("screenTitle").textContent = name;
 
@@ -236,9 +608,282 @@ function openScreen(name) {
     descriptions[name] || "";
 }
 
+const albumRatingWeights = { 1: 0.25, 2: 1, 3: 3, 4: 6, 5: 10 };
+let activePickerCategory = "Current";
+function getAlbumRating(album) {
+  return Number.isInteger(album.rating) && albumRatingWeights[album.rating]
+    ? album.rating : 4;
+}
+function openCurrentPicker() {
+  openWeightedPicker("Current");
+}
+function openWeightedPicker(category) {
+  document.getElementById("home").style.display = "none";
+  document.getElementById("screen").style.display = "block";
+  document.getElementById("addAlbum").style.display = "none";
+  document.getElementById("manageAlbums").style.display = "none";
+  document.getElementById("savedAlbums").style.display = "none";
+  activePickerCategory = category;
+  document.getElementById("screenTitle").textContent = category;
+  document.getElementById("genericScreenContent").style.display = "none";
+  document.getElementById("filteredChoicePicker").style.display = "none";
+  document.getElementById("currentAlbumResult").style.display = "block";
+  pickAnotherAlbum();
+}
+function openFilteredChoice() {
+  document.getElementById("home").style.display = "none";
+  document.getElementById("screen").style.display = "block";
+  document.getElementById("addAlbum").style.display = "none";
+  document.getElementById("manageAlbums").style.display = "none";
+  document.getElementById("savedAlbums").style.display = "none";
+  document.getElementById("screenTitle").textContent = "Filtered Choice";
+  document.getElementById("genericScreenContent").style.display = "none";
+  document.getElementById("currentAlbumResult").style.display = "none";
+  document.getElementById("filteredChoicePicker").style.display = "block";
+  activePickerCategory = "Filtered Choice";
+  renderFilterOptions();
+}
+function showFilterPicker() {
+  document.getElementById("currentAlbumResult").style.display = "none";
+  document.getElementById("filteredChoicePicker").style.display = "block";
+}
+function getAlbumFilterValues(album, field) {
+  if (["genre", "subgenre", "tags"].includes(field)) return getMetadataValues(album[field]);
+  if (field === "rating") return [String(getAlbumRating(album))];
+  const value = album[field];
+  return value === undefined || value === null || String(value).trim() === ""
+    ? [] : [String(value).trim()];
+}
+function renderFilterOptions() {
+  const albums = getAlbums().filter(function (album) {
+    return album && ["current", "collection"].includes(String(album.status).toLowerCase());
+  });
+  const container = document.getElementById("filterOptions");
+  const chooseButton = document.getElementById("chooseFilteredAlbumButton");
+  container.replaceChildren();
+  if (albums.length === 0) {
+    container.textContent = "No saved Current or Collection albums are available to filter yet.";
+    chooseButton.disabled = true;
+    return;
+  }
+  chooseButton.disabled = false;
+
+  const fields = [
+    { key: "status", label: "Album Group" },
+    { key: "rating", label: "Rating" },
+    { key: "genre", label: "Genre" },
+    { key: "subgenre", label: "Subgenre" },
+    { key: "tags", label: "Tags" },
+    { key: "year", label: "Year" },
+    { key: "format", label: "Format" }
+  ];
+  const ratingNames = { 1: "1 star - No Rotation", 2: "2 stars - Not Keen", 3: "3 stars - Occasional Rotation", 4: "4 stars - Regular Rotation (includes unrated)", 5: "5 stars - Favourite" };
+  fields.forEach(function (field) {
+    const values = [];
+    albums.forEach(function (album) {
+      getAlbumFilterValues(album, field.key).forEach(function (value) {
+        if (!values.some(function (saved) { return saved.toLowerCase() === value.toLowerCase(); })) values.push(value);
+      });
+    });
+    if (values.length === 0) return;
+    values.sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }); });
+    const group = document.createElement("fieldset");
+    group.className = "filter-group";
+    const legend = document.createElement("legend");
+    legend.textContent = field.label;
+    group.appendChild(legend);
+    const options = document.createElement("div");
+    options.className = "filter-options";
+    values.forEach(function (value) {
+      const label = document.createElement("label");
+      label.className = "filter-option";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "filter-choice";
+      checkbox.dataset.field = field.key;
+      checkbox.dataset.value = value;
+      label.appendChild(checkbox);
+      label.appendChild(document.createTextNode(field.key === "rating" ? ratingNames[value] : value));
+      options.appendChild(label);
+    });
+    group.appendChild(options);
+    container.appendChild(group);
+  });
+}
+function pickAnotherAlbum() {
+  if (activePickerCategory === "Filtered Choice") {
+    chooseFilteredAlbum();
+    return;
+  }
+  const eligibleAlbums = getAlbums().filter(function (album) {
+    if (!album) return false;
+    const status = String(album.status).toLowerCase();
+    if (activePickerCategory === "All Albums") {
+      return status === "current" || status === "collection";
+    }
+    return status === activePickerCategory.toLowerCase();
+  });
+  showWeightedAlbumPick(eligibleAlbums, activePickerCategory);
+}
+function chooseFilteredAlbum() {
+  const selected = {};
+  document.querySelectorAll(".filter-choice:checked").forEach(function (checkbox) {
+    const field = checkbox.dataset.field;
+    if (!selected[field]) selected[field] = [];
+    selected[field].push(checkbox.dataset.value.toLowerCase());
+  });
+  const eligibleAlbums = getAlbums().filter(function (album) {
+    if (!album || !["current", "collection"].includes(String(album.status).toLowerCase())) return false;
+    return Object.keys(selected).every(function (field) {
+      return getAlbumFilterValues(album, field).some(function (value) {
+        return selected[field].includes(value.toLowerCase());
+      });
+    });
+  });
+  showWeightedAlbumPick(eligibleAlbums, "Filtered Choice");
+}
+function showWeightedAlbumPick(eligibleAlbums, category) {
+  const result = document.getElementById("currentAlbumResult");
+  const message = document.getElementById("currentPickMessage");
+  const details = document.getElementById("currentAlbumDetails");
+  const againButton = document.getElementById("pickAgainButton");
+  const changeFiltersButton = document.getElementById("changeFiltersButton");
+  document.getElementById("filteredChoicePicker").style.display = "none";
+  result.style.display = "block";
+
+  if (eligibleAlbums.length === 0) {
+    message.textContent = category === "Filtered Choice"
+      ? "No albums match those filters. Change your filters and try again."
+      : category === "All Albums"
+        ? "There are no albums marked Current or Collection yet. Add an album in Manage Albums to start choosing."
+        : "There are no albums marked " + category + " yet. Add one in Manage Albums to start choosing.";
+    details.style.display = "none";
+    againButton.style.display = "none";
+    changeFiltersButton.style.display = category === "Filtered Choice" ? "block" : "none";
+    return;
+  }
+
+  const weightedAlbums = eligibleAlbums.map(function (album) {
+    const rating = getAlbumRating(album);
+    return { album: album, weight: albumRatingWeights[rating], rating: rating };
+  });
+  const totalWeight = weightedAlbums.reduce(function (total, item) { return total + item.weight; }, 0);
+  let randomWeight = Math.random() * totalWeight;
+  let chosen = weightedAlbums[weightedAlbums.length - 1];
+  for (const item of weightedAlbums) {
+    if (randomWeight < item.weight) {
+      chosen = item;
+      break;
+    }
+    randomWeight -= item.weight;
+  }
+
+  const ratingNames = { 1: "No Rotation", 2: "Not Keen", 3: "Occasional Rotation", 4: "Regular Rotation", 5: "Favourite" };
+  message.textContent = "Your " + category + " album pick is:";
+  document.getElementById("pickedAlbumTitle").textContent = chosen.album.albumTitle || "Untitled album";
+  document.getElementById("pickedAlbumArtist").textContent = chosen.album.artist || "Unknown artist";
+  document.getElementById("pickedAlbumRating").textContent = chosen.album.rating == null
+    ? "Unrated - treated as 4 stars (" + ratingNames[4] + ")"
+    : chosen.rating + " star" + (chosen.rating === 1 ? "" : "s") + " - " + ratingNames[chosen.rating];
+  details.style.display = "block";
+  againButton.style.display = "block";
+  changeFiltersButton.style.display = category === "Filtered Choice" ? "block" : "none";
+}
+
+
 function goHome() {
   document.getElementById("screen").style.display = "none";
+  document.getElementById("addAlbum").style.display = "none";
+  document.getElementById("manageAlbums").style.display = "none";
+  document.getElementById("savedAlbums").style.display = "none";
   document.getElementById("home").style.display = "block";
+}
+function backFromAlbumForm() {
+  if (confirm("Save this album before returning home? Press OK to save, or Cancel to discard it and leave.")) {
+    addAlbum(true);
+  } else {
+    goHome();
+  }
+}
+let chosenStatus = "";
+let selectedRating = null;
+
+function selectRating(rating) {
+  selectedRating = rating;
+  updateRatingDisplay();
+}
+
+function updateRatingDisplay() {
+  const ratingNames = {
+    1: "No Rotation",
+    2: "Not Keen",
+    3: "Occasional Rotation",
+    4: "Regular Rotation",
+    5: "Favourite"
+  };
+  const stars = document.querySelectorAll("#ratingStars button");
+  stars.forEach(function (button, index) {
+    const value = index + 1;
+    const isSelected = selectedRating !== null && value <= selectedRating;
+    button.textContent = isSelected ? "★" : "☆";
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-label", value + " star" + (value === 1 ? "" : "s"));
+    button.setAttribute("aria-pressed", selectedRating === value ? "true" : "false");
+  });
+  document.getElementById("ratingDescription").textContent = selectedRating === null
+    ? "Not yet rated (treated as 4 stars)"
+    : selectedRating + " star" + (selectedRating === 1 ? "" : "s") + " — " + ratingNames[selectedRating];
+}
+
+function selectStatus(status) {
+  chosenStatus = status;
+  updateStatusDisplay();
+}
+
+function updateStatusDisplay() {
+  document.querySelectorAll(".status-buttons button").forEach(function (button) {
+    const isSelected = button.textContent.trim().toLowerCase() === chosenStatus.toLowerCase();
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-pressed", isSelected ? "true" : "false");
+  });
+  document.getElementById("selectedStatus").textContent = chosenStatus
+    ? "Selected: " + chosenStatus : "Please select a status";
+}
+function addAlbum(returnToHome) {
+  let albums = getAlbums();
+  const artist = document.getElementById("artist").value.trim();
+  const albumTitle = document.getElementById("albumTitle").value.trim();
+
+  if (artist === "" || albumTitle === "" || chosenStatus === "") {
+    alert("Please enter the artist, album title and status.");
+    return;
+  }
+  ["genre", "subgenre", "tags"].forEach(addMetadataValue);
+const album = {
+  artist: artist,
+  albumTitle: albumTitle,
+  status: chosenStatus,
+  year: document.getElementById("year").value.trim(),
+  format: document.getElementById("format").value,
+  notes: document.getElementById("notes").value.trim(),
+  rating: selectedRating,
+  genre: selectedMetadataValues.genre.slice(),
+  subgenre: selectedMetadataValues.subgenre.slice(),
+  tags: selectedMetadataValues.tags.slice()
+};
+if (editingAlbumIndex === null) {
+  albums.push(album);
+} else {
+  albums[editingAlbumIndex] = album;
+}
+ localStorage.setItem("listeningRoomAlbums", JSON.stringify(albums));
+saveMetadataSuggestions(album);
+alert(editingAlbumIndex === null ? "Album added." : "Album updated.");
+if (returnToHome) {
+  goHome();
+} else {
+  openManageAlbums();
+}
 }
 </script>
 

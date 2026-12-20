@@ -89,6 +89,7 @@ main {
   width: min(100% - 36px, 520px);
   margin: 30px auto;
 }
+main.wide-saved-albums { width: min(100% - 36px, 1050px); }
 
 .home-buttons {
   display: grid;
@@ -152,17 +153,28 @@ button:active {
   box-shadow: 0 3px 10px #0001;
 }
 
-.album-list { display: grid; gap: 12px; margin-top: 18px; }
+.album-list { display: grid; gap: 10px; margin-top: 16px; }
 .manage-actions { display: flex; gap: 12px; }
 .manage-actions button { flex: 1; min-height: 68px; padding: 12px 6px; font-size: 16px; }
 .data-actions { display: flex; gap: 12px; margin-top: 12px; }
 .data-actions button { flex: 1; min-height: 56px; padding: 12px 8px; font-size: 15px; }
 .data-help { margin: 12px 0 0; color: #786d5b; font-size: 14px; line-height: 1.45; }
-.album-card { background: white; border-radius: 14px; padding: 18px; box-shadow: 0 3px 10px #0001; }
-.album-card h3 { margin: 0 0 6px; }
-.album-card p { margin: 4px 0 12px; color: #786d5b; }
-.album-actions { display: flex; gap: 10px; }
-.album-actions button { flex: 1; min-height: 48px; padding: 10px; font-size: 15px; }
+.saved-back-button { width: auto; min-height: 48px; margin: 0 0 18px; padding: 11px 16px; border-radius: 10px; background: var(--teal); font-size: 15px; letter-spacing: 0; }
+.saved-tools { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 10px; margin: 16px 0 0; }
+.saved-tools input, .saved-tools select { min-width: 0; margin: 0; }
+.album-card { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-width: 0; background: white; border-radius: 12px; padding: 11px 12px; box-shadow: 0 3px 10px #0001; }
+.album-card h3 { overflow: hidden; margin: 0 0 4px; text-overflow: ellipsis; white-space: nowrap; }
+.album-details { overflow: hidden; margin: 0 !important; color: #786d5b; font-size: 13px !important; line-height: 1.35 !important; text-overflow: ellipsis; white-space: nowrap; }
+.album-cover { display: block; width: 64px; height: 64px; margin: 0; border-radius: 7px; object-fit: cover; }
+.album-cover-placeholder { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 7px; background: #f4ebd8; color: var(--teal); font-size: 11px; text-align: center; }
+.album-info { min-width: 0; }
+.artwork-preview { display: flex; align-items: center; gap: 12px; min-height: 92px; margin: 14px 0 20px; color: #786d5b; }
+.artwork-preview img { display: block; width: 96px; height: 96px; border-radius: 8px; object-fit: cover; }
+.artwork-preview p { margin: 0; font-size: 14px; }
+.album-actions { display: flex; gap: 5px; align-items: center; }
+.album-actions button, .album-actions a { display: inline-flex; align-items: center; justify-content: center; min-width: 72px; min-height: 46px; padding: 10px; border-radius: 8px; font-size: 12px; letter-spacing: 0; text-decoration: none; }
+.spotify-play-button { background: #1db954; color: #10251a; }
+.play-disabled { background: #ded8cf; color: #665f54; cursor: not-allowed; box-shadow: none; }
 .delete-button { background: #75412c; }
 input, select, textarea { display: block; width: 100%; margin: 6px 0 16px; padding: 12px; border: 1px solid #c9bda7; border-radius: 8px; font: inherit; }
 textarea { min-height: 110px; resize: vertical; }
@@ -180,7 +192,23 @@ textarea { min-height: 110px; resize: vertical; }
 .metadata-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .metadata-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 18px; background: #e5f1e9; color: var(--dark); }
 .metadata-chip button { min-height: 28px; padding: 2px 8px; background: var(--orange); font-size: 14px; }
-#pickAgainButton { display: block; margin: 16px auto 0; }
+.current-result { margin-top: 18px; }
+.current-pick-message { margin: 0 0 10px; font-size: 16px !important; }
+.album-pick-card { display: grid; grid-template-rows: auto 12px auto; row-gap: 0; width: 100%; padding: 20px; border-radius: 16px; background: white; box-shadow: 0 3px 10px #0001; }
+.album-pick-content { display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: center; gap: 20px; min-height: 0; }
+.album-pick-cover, .album-pick-artwork-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; max-height: 100%; aspect-ratio: 1; border-radius: 10px; object-fit: cover; }
+.album-pick-artwork-placeholder { background: #f4ebd8; color: var(--teal); font-size: 14px; text-align: center; }
+.album-pick-info { min-width: 0; }
+.album-pick-info h3 { overflow: hidden; margin: 0 0 10px; color: var(--dark); font-size: clamp(22px, 4vw, 34px); line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+.album-pick-info p { display: -webkit-box; overflow: hidden; margin: 0; color: #786d5b; font-size: clamp(14px, 2.4vw, 18px) !important; line-height: 1.35 !important; text-overflow: ellipsis; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.album-pick-card > .stripes { margin: 12px 0; }
+.album-pick-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.album-pick-actions button, .album-pick-actions a { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 58px; padding: 12px 8px; border: 0; border-radius: 12px; color: white; font-size: 17px; font-weight: bold; letter-spacing: 0.3px; text-align: center; text-decoration: none; }
+.pick-play-button { background: #4f9a46; }
+.pick-edit-button { background: var(--teal); }
+.pick-next-button { background: var(--orange); }
+.pick-play-disabled { background: #ded8cf; color: #665f54 !important; cursor: not-allowed; box-shadow: none; }
+#changeFiltersButton { width: 100%; min-height: 54px; margin-top: 12px; }
 .filter-group { margin: 0 0 16px; padding: 12px 14px; border: 1px solid #d8cdb8; border-radius: 10px; }
 .filter-group legend { padding: 0 6px; font-weight: bold; }
 .filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -202,6 +230,12 @@ footer {
   header { padding-top: 28px; }
   main { margin-top: 22px; }
   button { min-height: 72px; }
+  .saved-tools { grid-template-columns: 1fr; gap: 8px; }
+  .album-card { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 7px; padding: 9px; }
+  .album-cover { width: 48px; height: 48px; }
+  .album-cover-placeholder { width: 48px; height: 48px; font-size: 9px; }
+  .album-actions { gap: 3px; }
+  .album-actions button, .album-actions a { min-width: 40px; min-height: 38px; padding: 6px 4px; font-size: 9px; }
 }
 </style>
 </head>
@@ -216,7 +250,7 @@ footer {
 
 <div class="stripes"></div>
 
-<main>
+  <main id="appMain">
 
   <section id="home">
     <div class="home-buttons">
@@ -251,14 +285,24 @@ footer {
       <p>We're building this section next.</p>
     </div>
 
-    <div id="currentAlbumResult" class="placeholder" style="display:none;">
-      <p id="currentPickMessage"></p>
-      <div id="currentAlbumDetails" style="display:none;">
-        <h3 id="pickedAlbumTitle"></h3>
-        <p id="pickedAlbumArtist"></p>
-        <p id="pickedAlbumRating"></p>
+    <div id="currentAlbumResult" class="current-result" style="display:none;">
+      <p id="currentPickMessage" class="current-pick-message"></p>
+      <div id="currentAlbumDetails" class="album-pick-card" style="display:none;">
+        <div class="album-pick-content">
+          <img id="pickedAlbumArtwork" class="album-pick-cover" alt="" style="display:none">
+          <div id="pickedArtworkPlaceholder" class="album-pick-artwork-placeholder">Artwork not available</div>
+          <div class="album-pick-info">
+            <h3 id="pickedAlbumTitle"></h3>
+            <p id="pickedAlbumDetails"></p>
+          </div>
+        </div>
+        <div class="stripes"></div>
+        <div class="album-pick-actions">
+          <a id="playPickedAlbum" class="pick-play-button" href="#">PLAY</a>
+          <button id="editPickedAlbum" class="pick-edit-button" type="button" onclick="editPickedAlbum()">EDIT</button>
+          <button id="pickAgainButton" class="pick-next-button" type="button" onclick="pickAnotherAlbum()">NEXT</button>
+        </div>
       </div>
-      <button id="pickAgainButton" class="collection" onclick="pickAnotherAlbum()">PICK ANOTHER ALBUM</button>
       <button id="changeFiltersButton" class="current" style="display:none;" onclick="showFilterPicker()">CHANGE FILTERS</button>
     </div>
 
@@ -292,11 +336,24 @@ footer {
   </section>
 
   <section id="savedAlbums" style="display:none;">
+    <button class="saved-back-button" onclick="openManageAlbums()">← BACK TO MANAGE ALBUMS</button>
     <h2>SAVED ALBUMS</h2>
     <div class="stripes"></div>
     <p id="albumCount"></p>
+    <div class="saved-tools">
+      <input type="search" id="albumSearch" placeholder="Search albums..." aria-label="Search albums" oninput="renderAlbums()">
+      <select id="albumSort" aria-label="Sort albums" onchange="renderAlbums()">
+        <option value="artist-asc">Artist A–Z</option>
+        <option value="artist-desc">Artist Z–A</option>
+        <option value="album-asc">Album A–Z</option>
+        <option value="album-desc">Album Z–A</option>
+        <option value="year-desc">Year newest first</option>
+        <option value="year-asc">Year oldest first</option>
+        <option value="rating-desc">Rating highest first</option>
+        <option value="rating-asc">Rating lowest first</option>
+      </select>
+    </div>
     <div id="albumList" class="album-list"></div>
-    <button class="back-button" onclick="openManageAlbums()">BACK TO MANAGE ALBUMS</button>
   </section>
 
 <section id="addAlbum" style="display:none;">
@@ -313,6 +370,10 @@ footer {
     <label for="albumTitle"><strong>Album Title *</strong></label>
     <input type="text" id="albumTitle" placeholder="Enter album title">
 
+    <label for="spotifyUrl"><strong>Spotify album link</strong></label>
+    <input type="url" id="spotifyUrl" inputmode="url" placeholder="Paste a Spotify album link (optional)" oninput="clearSpotifyArtwork()" onchange="loadSpotifyArtwork()">
+    <input type="hidden" id="artworkUrl">
+
     <label><strong>Status *</strong></label>
     <div class="status-buttons">
       <button type="button" aria-pressed="false" onclick="selectStatus('Current')">CURRENT</button>
@@ -320,8 +381,9 @@ footer {
     </div>
     <p id="selectedStatus">Please select a status</p>
 
-    <div id="artworkPreview">
-      Artwork will be added automatically later.
+    <div id="artworkPreview" class="artwork-preview">
+      <img id="artworkImage" alt="" style="display:none">
+      <p id="artworkMessage">Paste a Spotify album link to look for its artwork.</p>
     </div>
 
     <h3>ALBUM DETAILS</h3>
@@ -389,6 +451,7 @@ footer {
 
 <script>
 function openAddAlbum() {
+  document.getElementById("appMain").classList.remove("wide-saved-albums");
   document.getElementById("home").style.display = "none";
   document.getElementById("screen").style.display = "none";
   document.getElementById("manageAlbums").style.display = "none";
@@ -399,6 +462,9 @@ function openAddAlbum() {
   document.getElementById("saveAlbumButton").textContent = "ADD ALBUM";
   document.getElementById("artist").value = "";
   document.getElementById("albumTitle").value = "";
+  document.getElementById("spotifyUrl").value = "";
+  document.getElementById("artworkUrl").value = "";
+  updateArtworkPreview("Paste a Spotify album link to look for its artwork.");
   document.getElementById("year").value = "";
   document.getElementById("format").value = "";
   document.getElementById("notes").value = "";
@@ -415,6 +481,7 @@ function openAddAlbum() {
   document.getElementById("selectedStatus").textContent = "Please select a status";
 }
 function openManageAlbums() {
+  document.getElementById("appMain").classList.remove("wide-saved-albums");
   document.getElementById("home").style.display = "none";
   document.getElementById("screen").style.display = "none";
   document.getElementById("addAlbum").style.display = "none";
@@ -425,6 +492,7 @@ function openManageAlbums() {
     albumCount === 1 ? "1 album saved" : albumCount + " albums saved";
 }
 function openSavedAlbums() {
+  document.getElementById("appMain").classList.add("wide-saved-albums");
   document.getElementById("home").style.display = "none";
   document.getElementById("screen").style.display = "none";
   document.getElementById("addAlbum").style.display = "none";
@@ -464,6 +532,87 @@ function exportLibrary() {
   link.remove();
   URL.revokeObjectURL(url);
 }
+function normalizeSpotifyAlbumUrl(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  try {
+    const url = new URL(text);
+    const validPath = /^\/(?:intl-[a-z]{2}\/)?album\/[a-zA-Z0-9]+\/?$/i.test(url.pathname);
+    if (url.protocol !== "https:" || url.hostname !== "open.spotify.com" || !validPath) return null;
+    return url.origin + url.pathname.replace(/\/$/, "");
+  } catch (error) {
+    return null;
+  }
+}
+function normalizeSpotifyArtworkUrl(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  try {
+    const url = new URL(text);
+    const host = url.hostname.toLowerCase();
+    const isSpotifyImageHost = host === "scdn.co" || host.endsWith(".scdn.co") ||
+      host === "spotifycdn.com" || host.endsWith(".spotifycdn.com");
+    if (url.protocol !== "https:" || !isSpotifyImageHost) return null;
+    return url.href;
+  } catch (error) {
+    return null;
+  }
+}
+async function fetchSpotifyArtwork(sourceUrl) {
+  const endpoint = "https://open.spotify.com/oembed?url=" + encodeURIComponent(sourceUrl);
+  const response = await fetch(endpoint);
+  if (!response.ok) throw new Error("Spotify artwork lookup failed.");
+  const data = await response.json();
+  const artworkUrl = normalizeSpotifyArtworkUrl(data.thumbnail_url);
+  if (!artworkUrl) throw new Error("Spotify did not return artwork for this album.");
+  return artworkUrl;
+}
+const pendingSpotifyArtworkLookups = new Map();
+function getSpotifyArtwork(sourceUrl) {
+  if (pendingSpotifyArtworkLookups.has(sourceUrl)) return pendingSpotifyArtworkLookups.get(sourceUrl);
+  const lookup = fetchSpotifyArtwork(sourceUrl);
+  pendingSpotifyArtworkLookups.set(sourceUrl, lookup);
+  lookup.then(function () { pendingSpotifyArtworkLookups.delete(sourceUrl); }, function () { pendingSpotifyArtworkLookups.delete(sourceUrl); });
+  return lookup;
+}
+function updateArtworkPreview(message) {
+  const image = document.getElementById("artworkImage");
+  const messageElement = document.getElementById("artworkMessage");
+  const artworkUrl = document.getElementById("artworkUrl").value;
+  if (artworkUrl) {
+    image.src = artworkUrl;
+    image.style.display = "block";
+    messageElement.textContent = "Artwork from Spotify";
+  } else {
+    image.removeAttribute("src");
+    image.style.display = "none";
+    messageElement.textContent = message;
+  }
+}
+function clearSpotifyArtwork() {
+  document.getElementById("artworkUrl").value = "";
+  updateArtworkPreview("Artwork will be looked up when the link is complete.");
+}
+async function loadSpotifyArtwork() {
+  const sourceUrl = normalizeSpotifyAlbumUrl(document.getElementById("spotifyUrl").value);
+  if (!sourceUrl) {
+    updateArtworkPreview("Enter a valid Spotify album link to look for artwork.");
+    return "";
+  }
+  updateArtworkPreview("Looking for artwork on Spotify…");
+  try {
+    const artworkUrl = await getSpotifyArtwork(sourceUrl);
+    if (normalizeSpotifyAlbumUrl(document.getElementById("spotifyUrl").value) !== sourceUrl) return "";
+    document.getElementById("artworkUrl").value = artworkUrl;
+    updateArtworkPreview("");
+    return artworkUrl;
+  } catch (error) {
+    if (normalizeSpotifyAlbumUrl(document.getElementById("spotifyUrl").value) === sourceUrl) {
+      updateArtworkPreview("Artwork wasn’t available. The Spotify link can still be saved.");
+    }
+    return "";
+  }
+}
 function validateLibraryBackup(data) {
   if (!data || data.app !== "Listening Room" || data.version !== 1 || !Array.isArray(data.albums)) {
     throw new Error("This file is not a supported Listening Room library backup.");
@@ -479,9 +628,19 @@ function validateLibraryBackup(data) {
         (!Number.isInteger(album.rating) || album.rating < 1 || album.rating > 5)) {
       throw new Error("Album " + (index + 1) + " has an invalid rating.");
     }
+    const spotifyUrl = normalizeSpotifyAlbumUrl(album.spotifyUrl);
+    if (album.spotifyUrl && !spotifyUrl) {
+      throw new Error("Album " + (index + 1) + " has an invalid Spotify album link.");
+    }
+    const artworkUrl = normalizeSpotifyArtworkUrl(album.artworkUrl);
+    if (album.artworkUrl && !artworkUrl) {
+      throw new Error("Album " + (index + 1) + " has an invalid Spotify artwork link.");
+    }
     const cleanAlbum = {
       artist: album.artist.trim(),
       albumTitle: album.albumTitle.trim(),
+      spotifyUrl: spotifyUrl,
+      artworkUrl: artworkUrl,
       status: album.status,
       year: typeof album.year === "string" || typeof album.year === "number" ? String(album.year) : "",
       format: typeof album.format === "string" ? album.format : "",
@@ -621,8 +780,44 @@ function renderAlbums() {
   const albums = getAlbums();
   const list = document.getElementById("albumList");
   list.replaceChildren();
-  document.getElementById("albumCount").textContent =
-    albums.length === 1 ? "1 album saved" : albums.length + " albums saved";
+  const query = document.getElementById("albumSearch").value.trim().toLowerCase();
+  const sortMode = document.getElementById("albumSort").value;
+  const visibleAlbums = albums.map(function (album, index) { return { album: album, index: index }; })
+    .filter(function (item) {
+      if (!query) return true;
+      const album = item.album;
+      const searchableValues = [album.albumTitle, album.artist, album.status, album.year, album.format, album.notes,
+        Number.isInteger(album.rating) ? album.rating + " stars" : "not rated"]
+        .concat(getMetadataValues(album.genre), getMetadataValues(album.subgenre), getMetadataValues(album.tags), getMetadataValues(album.mood));
+      return searchableValues.join(" ").toLowerCase().includes(query);
+    });
+  visibleAlbums.sort(function (left, right) {
+    const a = left.album;
+    const b = right.album;
+    let order = 0;
+    if (sortMode.startsWith("artist")) {
+      order = String(a.artist || "").localeCompare(String(b.artist || ""), undefined, { sensitivity: "base" });
+      if (sortMode.endsWith("desc")) order *= -1;
+    } else if (sortMode.startsWith("album")) {
+      order = String(a.albumTitle || "").localeCompare(String(b.albumTitle || ""), undefined, { sensitivity: "base" });
+      if (sortMode.endsWith("desc")) order *= -1;
+    } else if (sortMode.startsWith("year")) {
+      const yearA = Number(a.year) || 0;
+      const yearB = Number(b.year) || 0;
+      if (Boolean(yearA) !== Boolean(yearB)) return yearA ? -1 : 1;
+      order = yearA - yearB;
+      if (sortMode.endsWith("desc")) order *= -1;
+    } else if (sortMode.startsWith("rating")) {
+      const ratingA = Number.isInteger(a.rating) ? a.rating : 0;
+      const ratingB = Number.isInteger(b.rating) ? b.rating : 0;
+      order = ratingA - ratingB;
+      if (sortMode.endsWith("desc")) order *= -1;
+    }
+    return order || left.index - right.index;
+  });
+  document.getElementById("albumCount").textContent = query
+    ? "Showing " + visibleAlbums.length + " of " + albums.length + " albums"
+    : albums.length === 1 ? "1 album saved" : albums.length + " albums saved";
 
   if (albums.length === 0) {
     const emptyMessage = document.createElement("div");
@@ -631,36 +826,106 @@ function renderAlbums() {
     list.appendChild(emptyMessage);
     return;
   }
+  if (visibleAlbums.length === 0) {
+    const emptyMessage = document.createElement("div");
+    emptyMessage.className = "placeholder";
+    emptyMessage.textContent = "No albums match your search.";
+    list.appendChild(emptyMessage);
+    return;
+  }
 
-  albums.forEach(function (album, index) {
+  visibleAlbums.forEach(function (item) {
+    const album = item.album;
+    const index = item.index;
     const card = document.createElement("article");
     card.className = "album-card";
+    card.dataset.albumIndex = index;
     const heading = document.createElement("h3");
     heading.textContent = album.albumTitle || "Untitled album";
+    const info = document.createElement("div");
+    info.className = "album-info";
     const details = document.createElement("p");
-    details.textContent = (album.artist || "Unknown artist") + " · " + (album.status || "No status") +
-      (album.year ? " · " + album.year : "") + (album.format ? " · " + album.format : "");
-    if (album.notes) {
-      const notes = document.createElement("p");
-      notes.textContent = "Notes: " + album.notes;
-      card.append(heading, details, notes);
+    details.className = "album-details";
+    const genres = getMetadataValues(album.genre).join(", ");
+    const rating = Number.isInteger(album.rating) ? album.rating + " stars" : "Not rated";
+    details.textContent = [album.artist || "Unknown artist", genres, rating].filter(Boolean).join(" · ");
+    info.append(heading, details);
+    if (album.artworkUrl) {
+      const artwork = document.createElement("img");
+      artwork.className = "album-cover";
+      artwork.src = album.artworkUrl;
+      artwork.alt = (album.albumTitle || "Album") + " artwork from Spotify";
+      artwork.loading = "lazy";
+      card.appendChild(artwork);
+    } else if (album.spotifyUrl) {
+      const placeholder = document.createElement("div");
+      placeholder.className = "album-cover-placeholder";
+      placeholder.textContent = "No artwork";
+      placeholder.setAttribute("aria-label", "Artwork not available");
+      card.appendChild(placeholder);
+      loadSavedAlbumArtwork(index, album.spotifyUrl, card);
     } else {
-      card.append(heading, details);
+      const placeholder = document.createElement("div");
+      placeholder.className = "album-cover-placeholder";
+      placeholder.textContent = "No artwork";
+      placeholder.setAttribute("aria-label", "Artwork not available");
+      card.appendChild(placeholder);
     }
     const actions = document.createElement("div");
     actions.className = "album-actions";
+    if (album.spotifyUrl) {
+      const playLink = document.createElement("a");
+      playLink.className = "spotify-play-button";
+      playLink.href = album.spotifyUrl;
+      playLink.rel = "noopener noreferrer";
+      playLink.textContent = "PLAY";
+      playLink.setAttribute("aria-label", "Play " + (album.albumTitle || "album") + " on Spotify");
+      actions.appendChild(playLink);
+    } else {
+      const playButton = document.createElement("button");
+      playButton.type = "button";
+      playButton.className = "play-disabled";
+      playButton.textContent = "PLAY";
+      playButton.disabled = true;
+      playButton.title = "Add a Spotify album link to enable playback";
+      actions.appendChild(playButton);
+    }
     const editButton = document.createElement("button");
+    editButton.type = "button";
     editButton.className = "current";
     editButton.textContent = "EDIT";
     editButton.addEventListener("click", function () { editAlbum(index); });
     const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
     deleteButton.className = "delete-button";
     deleteButton.textContent = "DELETE";
     deleteButton.addEventListener("click", function () { deleteAlbum(index); });
     actions.append(editButton, deleteButton);
-    card.append(actions);
+    card.append(info, actions);
     list.appendChild(card);
   });
+}
+async function loadSavedAlbumArtwork(index, spotifyUrl, card) {
+  try {
+    const artworkUrl = await getSpotifyArtwork(spotifyUrl);
+    const albums = getAlbums();
+    const album = albums[index];
+    if (!album || album.spotifyUrl !== spotifyUrl || album.artworkUrl) return;
+    album.artworkUrl = artworkUrl;
+    localStorage.setItem("listeningRoomAlbums", JSON.stringify(albums));
+    const artwork = document.createElement("img");
+    artwork.className = "album-cover";
+    artwork.src = artworkUrl;
+    artwork.alt = (album.albumTitle || "Album") + " artwork from Spotify";
+    artwork.loading = "lazy";
+    const currentCard = document.querySelector('.album-card[data-album-index="' + index + '"]');
+    if (!currentCard) return;
+    const placeholder = currentCard.querySelector(".album-cover-placeholder");
+    if (placeholder) placeholder.replaceWith(artwork);
+    else currentCard.insertBefore(artwork, currentCard.firstChild);
+  } catch (error) {
+    // Keep the album card usable if Spotify can't provide artwork right now.
+  }
 }
 let editingAlbumIndex = null;
 function editAlbum(index) {
@@ -672,6 +937,9 @@ function editAlbum(index) {
   document.getElementById("saveAlbumButton").textContent = "SAVE CHANGES";
   document.getElementById("artist").value = album.artist || "";
   document.getElementById("albumTitle").value = album.albumTitle || "";
+  document.getElementById("spotifyUrl").value = album.spotifyUrl || "";
+  document.getElementById("artworkUrl").value = album.artworkUrl || "";
+  updateArtworkPreview(album.artworkUrl ? "" : "Paste a Spotify album link to look for its artwork.");
   document.getElementById("year").value = album.year || "";
   document.getElementById("format").value = album.format || "";
   document.getElementById("notes").value = album.notes || "";
@@ -700,6 +968,7 @@ function deleteAlbum(index) {
   renderAlbums();
 }
 function openScreen(name) {
+  document.getElementById("appMain").classList.remove("wide-saved-albums");
   document.getElementById("home").style.display = "none";
   document.getElementById("screen").style.display = "block";
   document.getElementById("addAlbum").style.display = "none";
@@ -725,6 +994,7 @@ function openScreen(name) {
 
 const albumRatingWeights = { 1: 0.25, 2: 1, 3: 3, 4: 6, 5: 10 };
 let activePickerCategory = "Current";
+let currentPickedAlbumIndex = null;
 function hasChristmasTag(album) {
   return getMetadataValues(album.tags).concat(getMetadataValues(album.mood))
     .some(function (tag) { return tag.toLowerCase() === "christmas"; });
@@ -737,6 +1007,7 @@ function openCurrentPicker() {
   openWeightedPicker("Current");
 }
 function openWeightedPicker(category) {
+  document.getElementById("appMain").classList.remove("wide-saved-albums");
   document.getElementById("home").style.display = "none";
   document.getElementById("screen").style.display = "block";
   document.getElementById("addAlbum").style.display = "none";
@@ -750,6 +1021,7 @@ function openWeightedPicker(category) {
   pickAnotherAlbum();
 }
 function openFilteredChoice() {
+  document.getElementById("appMain").classList.remove("wide-saved-albums");
   document.getElementById("home").style.display = "none";
   document.getElementById("screen").style.display = "block";
   document.getElementById("addAlbum").style.display = "none";
@@ -893,7 +1165,8 @@ function pickAnotherAlbum() {
     chooseFilteredAlbum();
     return;
   }
-  const eligibleAlbums = getAlbums().filter(function (album) {
+  const eligibleAlbums = getAlbums().map(function (album, index) { return { album: album, index: index }; }).filter(function (item) {
+    const album = item.album;
     if (!album) return false;
     if (hasChristmasTag(album)) return false;
     const status = String(album.status).toLowerCase();
@@ -911,7 +1184,8 @@ function chooseFilteredAlbum() {
     if (!selected[field]) selected[field] = [];
     selected[field].push(checkbox.dataset.value.toLowerCase());
   });
-  const eligibleAlbums = getAlbums().filter(function (album) {
+  const eligibleAlbums = getAlbums().map(function (album, index) { return { album: album, index: index }; }).filter(function (item) {
+    const album = item.album;
     if (!album || !["current", "collection"].includes(String(album.status).toLowerCase())) return false;
     if (hasChristmasTag(album) && !(selected.tags || []).includes("christmas")) return false;
     return Object.keys(selected).every(function (field) {
@@ -926,26 +1200,26 @@ function showWeightedAlbumPick(eligibleAlbums, category) {
   const result = document.getElementById("currentAlbumResult");
   const message = document.getElementById("currentPickMessage");
   const details = document.getElementById("currentAlbumDetails");
-  const againButton = document.getElementById("pickAgainButton");
   const changeFiltersButton = document.getElementById("changeFiltersButton");
   document.getElementById("filteredChoicePicker").style.display = "none";
   result.style.display = "block";
 
   if (eligibleAlbums.length === 0) {
+    currentPickedAlbumIndex = null;
     message.textContent = category === "Filtered Choice"
       ? "No albums match those filters. Change your filters and try again."
       : category === "All Albums"
         ? "There are no albums marked Current or Collection yet. Add an album in Manage Albums to start choosing."
         : "There are no albums marked " + category + " yet. Add one in Manage Albums to start choosing.";
     details.style.display = "none";
-    againButton.style.display = "none";
     changeFiltersButton.style.display = category === "Filtered Choice" ? "block" : "none";
     return;
   }
 
-  const weightedAlbums = eligibleAlbums.map(function (album) {
+  const weightedAlbums = eligibleAlbums.map(function (item) {
+    const album = item.album;
     const rating = getAlbumRating(album);
-    return { album: album, weight: albumRatingWeights[rating], rating: rating };
+    return { album: album, index: item.index, weight: albumRatingWeights[rating], rating: rating };
   });
   const totalWeight = weightedAlbums.reduce(function (total, item) { return total + item.weight; }, 0);
   let randomWeight = Math.random() * totalWeight;
@@ -958,20 +1232,66 @@ function showWeightedAlbumPick(eligibleAlbums, category) {
     randomWeight -= item.weight;
   }
 
-  const ratingNames = { 1: "No Rotation", 2: "Not Keen", 3: "Occasional Rotation", 4: "Regular Rotation", 5: "Favourite" };
+  currentPickedAlbumIndex = chosen.index;
   message.textContent = "Your " + category + " album pick is:";
   document.getElementById("pickedAlbumTitle").textContent = chosen.album.albumTitle || "Untitled album";
-  document.getElementById("pickedAlbumArtist").textContent = chosen.album.artist || "Unknown artist";
-  document.getElementById("pickedAlbumRating").textContent = chosen.album.rating == null
-    ? "Unrated - treated as 4 stars (" + ratingNames[4] + ")"
-    : chosen.rating + " star" + (chosen.rating === 1 ? "" : "s") + " - " + ratingNames[chosen.rating];
+  const genres = getMetadataValues(chosen.album.genre).join(", ");
+  const rating = chosen.album.rating == null ? "Unrated" : chosen.rating + " stars";
+  document.getElementById("pickedAlbumDetails").textContent =
+    [chosen.album.artist || "Unknown artist", genres, rating].filter(Boolean).join(" · ");
+  const playLink = document.getElementById("playPickedAlbum");
+  if (chosen.album.spotifyUrl) {
+    playLink.href = chosen.album.spotifyUrl;
+    playLink.classList.remove("pick-play-disabled");
+    playLink.removeAttribute("aria-disabled");
+    playLink.title = "Play on Spotify";
+  } else {
+    playLink.removeAttribute("href");
+    playLink.classList.add("pick-play-disabled");
+    playLink.setAttribute("aria-disabled", "true");
+    playLink.title = "Add a Spotify album link to enable playback";
+  }
+  showPickedAlbumArtwork(chosen.album, chosen.index);
   details.style.display = "block";
-  againButton.style.display = "block";
   changeFiltersButton.style.display = category === "Filtered Choice" ? "block" : "none";
+}
+function showPickedAlbumArtwork(album, albumIndex) {
+  const image = document.getElementById("pickedAlbumArtwork");
+  const placeholder = document.getElementById("pickedArtworkPlaceholder");
+  function displayArtwork(artworkUrl) {
+    if (currentPickedAlbumIndex !== albumIndex) return;
+    if (artworkUrl) {
+      image.src = artworkUrl;
+      image.alt = (album.albumTitle || "Album") + " artwork from Spotify";
+      image.style.display = "block";
+      placeholder.style.display = "none";
+    } else {
+      image.removeAttribute("src");
+      image.style.display = "none";
+      placeholder.style.display = "flex";
+    }
+  }
+  displayArtwork(album.artworkUrl || "");
+  if (!album.artworkUrl && album.spotifyUrl) {
+    getSpotifyArtwork(album.spotifyUrl).then(function (artworkUrl) {
+      const albums = getAlbums();
+      const savedAlbum = albums[albumIndex];
+      if (!savedAlbum || savedAlbum.spotifyUrl !== album.spotifyUrl) return;
+      if (!savedAlbum.artworkUrl) {
+        savedAlbum.artworkUrl = artworkUrl;
+        localStorage.setItem("listeningRoomAlbums", JSON.stringify(albums));
+      }
+      displayArtwork(savedAlbum.artworkUrl || artworkUrl);
+    }).catch(function () {});
+  }
+}
+function editPickedAlbum() {
+  if (currentPickedAlbumIndex !== null) editAlbum(currentPickedAlbumIndex);
 }
 
 
 function goHome() {
+  document.getElementById("appMain").classList.remove("wide-saved-albums");
   document.getElementById("screen").style.display = "none";
   document.getElementById("addAlbum").style.display = "none";
   document.getElementById("manageAlbums").style.display = "none";
@@ -1029,19 +1349,34 @@ function updateStatusDisplay() {
   document.getElementById("selectedStatus").textContent = chosenStatus
     ? "Selected: " + chosenStatus : "Please select a status";
 }
-function addAlbum(returnToHome) {
+async function addAlbum(returnToHome) {
   let albums = getAlbums();
   const artist = document.getElementById("artist").value.trim();
   const albumTitle = document.getElementById("albumTitle").value.trim();
+  const rawSpotifyUrl = document.getElementById("spotifyUrl").value.trim();
+  const spotifyUrl = normalizeSpotifyAlbumUrl(rawSpotifyUrl);
 
   if (artist === "" || albumTitle === "" || chosenStatus === "") {
     alert("Please enter the artist, album title and status.");
     return;
   }
+  if (rawSpotifyUrl && !spotifyUrl) {
+    alert("Please enter a valid Spotify album link, such as https://open.spotify.com/album/...");
+    return;
+  }
+  let artworkUrl = document.getElementById("artworkUrl").value;
+  if (spotifyUrl && !artworkUrl) {
+    const saveButton = document.getElementById("saveAlbumButton");
+    saveButton.disabled = true;
+    artworkUrl = await loadSpotifyArtwork();
+    saveButton.disabled = false;
+  }
   ["genre", "subgenre", "tags"].forEach(addMetadataValue);
 const album = {
   artist: artist,
   albumTitle: albumTitle,
+  spotifyUrl: spotifyUrl,
+  artworkUrl: artworkUrl,
   status: chosenStatus,
   year: document.getElementById("year").value.trim(),
   format: document.getElementById("format").value,

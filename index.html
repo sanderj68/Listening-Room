@@ -124,6 +124,7 @@ button:active {
 .all { background: var(--mustard); }
 .filtered { background: #278d83; }
 .manage { background: #75412c; }
+.library { background: var(--dark); }
 
 #screen {
   display: none;
@@ -220,6 +221,17 @@ textarea { min-height: 110px; resize: vertical; }
 .stats-period ol { margin: 0; padding-left: 24px; }
 .stats-period li { margin: 0 0 8px; line-height: 1.4; }
 .stats-empty { margin: 0; color: #786d5b; }
+.stats-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.stats-menu button { min-height: 58px; padding: 12px 8px; font-size: 15px; }
+.stats-results { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.stats-result-row { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px; border-radius: 10px; background: white; }
+.stats-thumbnail, .stats-thumbnail-placeholder { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 7px; object-fit: cover; }
+.stats-thumbnail-placeholder { background: #f4ebd8; color: var(--teal); font-size: 10px; text-align: center; }
+.stats-result-info { min-width: 0; line-height: 1.35; }
+.stats-result-info strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-result-info span { display: block; color: #786d5b; font-size: 14px; }
+.spotify-search-link { display: none; align-items: center; width: fit-content; min-height: 44px; margin: 0 0 8px; padding: 10px 14px; border-radius: 8px; background: #1db954; color: #10251a; font-size: 14px; font-weight: bold; text-decoration: none; }
+.spotify-search-help { margin: 0 0 16px; color: #786d5b; font-size: 14px !important; }
 .filter-subtitle { margin: 4px 0 8px; font-size: 14px; font-weight: bold; }
 .year-options { margin-bottom: 12px; }
 .specific-years summary { margin: 8px 0; cursor: pointer; font-weight: bold; }
@@ -238,6 +250,7 @@ footer {
   button { min-height: 72px; }
   .saved-tools { grid-template-columns: 1fr; gap: 8px; }
   .stats-periods { grid-template-columns: 1fr; }
+  .stats-menu { grid-template-columns: 1fr; gap: 9px; }
   .album-card { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 7px; padding: 9px; }
   .album-cover { width: 48px; height: 48px; }
   .album-cover-placeholder { width: 48px; height: 48px; font-size: 9px; }
@@ -261,6 +274,10 @@ footer {
 
   <section id="home">
     <div class="home-buttons">
+      <button class="library" onclick="openSavedAlbums()">
+        LIBRARY
+      </button>
+
       <button class="current" onclick="openCurrentPicker()">
         CURRENT
       </button>
@@ -323,20 +340,27 @@ footer {
 
     <div id="statsPage" class="placeholder" style="display:none;">
       <p>Play counts saved in this browser.</p>
-      <div id="currentStatsPeriods" class="stats-periods">
-        <section class="stats-period"><h3>This Week</h3><ol id="statsWeek"></ol><p id="statsWeekEmpty" class="stats-empty"></p></section>
-        <section class="stats-period"><h3>This Month</h3><ol id="statsMonth"></ol><p id="statsMonthEmpty" class="stats-empty"></p></section>
-        <section class="stats-period"><h3>This Year</h3><ol id="statsYear"></ol><p id="statsYearEmpty" class="stats-empty"></p></section>
-        <section class="stats-period"><h3>All Time</h3><ol id="statsAllTime"></ol><p id="statsAllTimeEmpty" class="stats-empty"></p></section>
+      <div id="statsCurrentMenu" class="stats-menu">
+        <button class="current" onclick="openStatsPeriod('thisWeek')">THIS WEEK</button>
+        <button class="collection" onclick="openStatsPeriod('thisMonth')">THIS MONTH</button>
+        <button class="all" onclick="openStatsPeriod('thisYear')">THIS YEAR</button>
+        <button class="manage" onclick="openStatsPeriod('allTime')">ALL TIME</button>
+        <button class="filtered" onclick="openHistoricalStats()">HISTORICAL</button>
       </div>
-      <button id="openHistoricalStatsButton" class="filtered" onclick="openHistoricalStats()">HISTORICAL</button>
       <div id="historicalStatsView" style="display:none;">
-        <button class="current" onclick="showCurrentStats()">BACK TO CURRENT STATS</button>
-        <div class="stats-periods">
-          <section class="stats-period"><h3>Last Week</h3><ol id="statsLastWeek"></ol><p id="statsLastWeekEmpty" class="stats-empty"></p></section>
-          <section class="stats-period"><h3>Last Month</h3><ol id="statsLastMonth"></ol><p id="statsLastMonthEmpty" class="stats-empty"></p></section>
-          <section class="stats-period"><h3>Last Year</h3><ol id="statsLastYear"></ol><p id="statsLastYearEmpty" class="stats-empty"></p></section>
+        <div class="stats-menu">
+          <button class="current" onclick="openStatsPeriod('lastWeek')">LAST WEEK</button>
+          <button class="collection" onclick="openStatsPeriod('lastMonth')">LAST MONTH</button>
+          <button class="all" onclick="openStatsPeriod('lastYear')">LAST YEAR</button>
+          <button class="manage" onclick="openStatsPeriod('allTime')">ALL TIME</button>
         </div>
+        <button class="back-button" onclick="showCurrentStats()">BACK TO STATS</button>
+      </div>
+      <div id="statsResults" style="display:none;">
+        <h3 id="statsResultsTitle"></h3>
+        <ol id="statsResultsList" class="stats-results"></ol>
+        <p id="statsResultsEmpty" class="stats-empty"></p>
+        <button class="back-button" onclick="returnFromStatsResults()">BACK</button>
       </div>
     </div>
 
@@ -351,7 +375,6 @@ footer {
     <p id="manageAlbumCount"></p>
     <div class="manage-actions">
       <button class="collection" onclick="openAddAlbum()">ADD ALBUM</button>
-      <button class="current" onclick="openSavedAlbums()">SAVED ALBUMS</button>
       <button class="filtered" onclick="openStats()">STATS</button>
     </div>
     <div class="data-actions">
@@ -364,7 +387,7 @@ footer {
   </section>
 
   <section id="savedAlbums" style="display:none;">
-    <button class="saved-back-button" onclick="openManageAlbums()">← BACK TO MANAGE ALBUMS</button>
+    <button class="saved-back-button" onclick="goHome()">← BACK TO HOME</button>
     <h2>SAVED ALBUMS</h2>
     <div class="stripes"></div>
     <p id="albumCount"></p>
@@ -393,10 +416,13 @@ footer {
     <h3>ESSENTIAL DETAILS</h3>
 
     <label for="artist"><strong>Artist *</strong></label>
-    <input type="text" id="artist" placeholder="Enter artist name">
+    <input type="text" id="artist" placeholder="Enter artist name" oninput="updateSpotifySearchLink()">
 
     <label for="albumTitle"><strong>Album Title *</strong></label>
-    <input type="text" id="albumTitle" placeholder="Enter album title">
+    <input type="text" id="albumTitle" placeholder="Enter album title" oninput="updateSpotifySearchLink()">
+
+    <a id="spotifySearchLink" class="spotify-search-link" href="#" target="_blank" rel="noopener noreferrer">SEARCH SPOTIFY FOR THIS ALBUM</a>
+    <p id="spotifySearchHelp" class="spotify-search-help" style="display:none;">Choose the correct album in Spotify, then paste its album link below.</p>
 
     <label for="spotifyUrl"><strong>Spotify album link</strong></label>
     <input type="url" id="spotifyUrl" inputmode="url" placeholder="Paste a Spotify album link (optional)" oninput="clearSpotifyArtwork()" onchange="loadSpotifyArtwork()">
@@ -478,6 +504,22 @@ footer {
 </footer>
 
 <script>
+function updateSpotifySearchLink() {
+  const artist = document.getElementById("artist").value.trim();
+  const albumTitle = document.getElementById("albumTitle").value.trim();
+  const spotifyUrl = document.getElementById("spotifyUrl").value.trim();
+  const searchLink = document.getElementById("spotifySearchLink");
+  const helpText = document.getElementById("spotifySearchHelp");
+  if (!artist || !albumTitle || spotifyUrl) {
+    searchLink.style.display = "none";
+    helpText.style.display = "none";
+    searchLink.removeAttribute("href");
+    return;
+  }
+  searchLink.href = "https://open.spotify.com/search/" + encodeURIComponent(artist + " " + albumTitle);
+  searchLink.style.display = "inline-flex";
+  helpText.style.display = "block";
+}
 function openAddAlbum() {
   document.getElementById("appMain").classList.remove("wide-saved-albums");
   document.getElementById("home").style.display = "none";
@@ -490,6 +532,7 @@ function openAddAlbum() {
   document.getElementById("saveAlbumButton").textContent = "ADD ALBUM";
   document.getElementById("artist").value = "";
   document.getElementById("albumTitle").value = "";
+  updateSpotifySearchLink();
   document.getElementById("spotifyUrl").value = "";
   document.getElementById("artworkUrl").value = "";
   updateArtworkPreview("Paste a Spotify album link to look for its artwork.");
@@ -620,6 +663,7 @@ function updateArtworkPreview(message) {
 function clearSpotifyArtwork() {
   document.getElementById("artworkUrl").value = "";
   updateArtworkPreview("Artwork will be looked up when the link is complete.");
+  updateSpotifySearchLink();
 }
 async function loadSpotifyArtwork() {
   const sourceUrl = normalizeSpotifyAlbumUrl(document.getElementById("spotifyUrl").value);
@@ -966,7 +1010,9 @@ function editAlbum(index) {
   document.getElementById("saveAlbumButton").textContent = "SAVE CHANGES";
   document.getElementById("artist").value = album.artist || "";
   document.getElementById("albumTitle").value = album.albumTitle || "";
+  updateSpotifySearchLink();
   document.getElementById("spotifyUrl").value = album.spotifyUrl || "";
+  updateSpotifySearchLink();
   document.getElementById("artworkUrl").value = album.artworkUrl || "";
   updateArtworkPreview(album.artworkUrl ? "" : "Paste a Spotify album link to look for its artwork.");
   document.getElementById("year").value = album.year || "";
@@ -1088,20 +1134,32 @@ function openStats() {
   const backButton = document.getElementById("screenBackButton");
   backButton.textContent = "BACK TO MANAGE ALBUMS";
   backButton.onclick = openManageAlbums;
-  document.getElementById("currentStatsPeriods").style.display = "grid";
-  document.getElementById("openHistoricalStatsButton").style.display = "block";
+  document.getElementById("statsCurrentMenu").style.display = "grid";
   document.getElementById("historicalStatsView").style.display = "none";
-  renderStats();
+  document.getElementById("statsResults").style.display = "none";
 }
 function openHistoricalStats() {
-  document.getElementById("currentStatsPeriods").style.display = "none";
-  document.getElementById("openHistoricalStatsButton").style.display = "none";
+  document.getElementById("statsCurrentMenu").style.display = "none";
   document.getElementById("historicalStatsView").style.display = "block";
 }
 function showCurrentStats() {
   document.getElementById("historicalStatsView").style.display = "none";
-  document.getElementById("currentStatsPeriods").style.display = "grid";
-  document.getElementById("openHistoricalStatsButton").style.display = "block";
+  document.getElementById("statsCurrentMenu").style.display = "grid";
+}
+let statsReturnMenu = "current";
+function openStatsPeriod(periodKey) {
+  statsReturnMenu = periodKey.indexOf("last") === 0 ||
+    document.getElementById("historicalStatsView").style.display === "block"
+      ? "historical" : "current";
+  document.getElementById("statsCurrentMenu").style.display = "none";
+  document.getElementById("historicalStatsView").style.display = "none";
+  document.getElementById("statsResults").style.display = "block";
+  renderStatsPeriod(periodKey);
+}
+function returnFromStatsResults() {
+  document.getElementById("statsResults").style.display = "none";
+  document.getElementById(statsReturnMenu === "historical" ? "historicalStatsView" : "statsCurrentMenu").style.display =
+    statsReturnMenu === "historical" ? "block" : "grid";
 }
 function setScreenBackToHome() {
   const backButton = document.getElementById("screenBackButton");
@@ -1134,11 +1192,13 @@ function recordAlbumPlay(albumIndex) {
     albumId: album.id,
     albumTitle: album.albumTitle || "Untitled album",
     artist: album.artist || "Unknown artist",
+    artworkUrl: album.artworkUrl || "",
+    spotifyUrl: album.spotifyUrl || "",
     playedAt: new Date().toISOString()
   });
   localStorage.setItem("listeningRoomPlayHistory", JSON.stringify(history));
 }
-function renderStats() {
+function renderStatsPeriod(periodKey) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const weekStart = new Date(today);
@@ -1149,48 +1209,101 @@ function renderStats() {
   const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const yearStart = new Date(now.getFullYear(), 0, 1);
   const lastYearStart = new Date(now.getFullYear() - 1, 0, 1);
+  const periodDefinitions = {
+    thisWeek: { title: "This Week", start: weekStart, end: now },
+    thisMonth: { title: "This Month", start: monthStart, end: now },
+    thisYear: { title: "This Year", start: yearStart, end: now },
+    allTime: { title: "All Time", start: null, end: now },
+    lastWeek: { title: "Last Week", start: lastWeekStart, end: weekStart },
+    lastMonth: { title: "Last Month", start: lastMonthStart, end: monthStart },
+    lastYear: { title: "Last Year", start: lastYearStart, end: yearStart }
+  };
+  const period = periodDefinitions[periodKey];
+  if (!period) return;
+  document.getElementById("statsResultsTitle").textContent = "Top 10 - " + period.title;
+  const list = document.getElementById("statsResultsList");
+  const emptyMessage = document.getElementById("statsResultsEmpty");
+  list.replaceChildren();
   const albumsById = new Map(getAlbums().filter(function (album) { return album.id; }).map(function (album) { return [album.id, album]; }));
-  const history = getPlayHistory();
-
-  function renderPeriod(listId, emptyId, startDate, endDate) {
-    const list = document.getElementById(listId);
-    const emptyMessage = document.getElementById(emptyId);
-    list.replaceChildren();
-    const totals = new Map();
-    history.forEach(function (play) {
-      const playedAt = new Date(play.playedAt);
-      if (!play.albumId || Number.isNaN(playedAt.getTime()) || playedAt > now || (startDate && playedAt < startDate) || (endDate && playedAt >= endDate)) return;
-      const album = albumsById.get(play.albumId);
-      const entry = totals.get(play.albumId) || {
-        title: album ? album.albumTitle : play.albumTitle,
-        artist: album ? album.artist : play.artist,
-        count: 0
-      };
-      entry.count += 1;
-      totals.set(play.albumId, entry);
-    });
-    const topAlbums = Array.from(totals.values()).sort(function (a, b) {
-      return b.count - a.count || String(a.title).localeCompare(String(b.title), undefined, { sensitivity: "base" });
-    }).slice(0, 10);
-    if (topAlbums.length === 0) {
-      emptyMessage.textContent = "No plays recorded for this period yet.";
-      return;
-    }
-    emptyMessage.textContent = "";
-    topAlbums.forEach(function (album) {
-      const row = document.createElement("li");
-      row.textContent = (album.title || "Untitled album") + " - " + (album.artist || "Unknown artist") +
-        " (" + album.count + " " + (album.count === 1 ? "play" : "plays") + ")";
-      list.appendChild(row);
-    });
+  const totals = new Map();
+  getPlayHistory().forEach(function (play) {
+    const playedAt = new Date(play.playedAt);
+    if (!play.albumId || Number.isNaN(playedAt.getTime()) ||
+        (period.start && playedAt < period.start) || (period.end && playedAt >= period.end)) return;
+    const album = albumsById.get(play.albumId);
+    const entry = totals.get(play.albumId) || {
+      id: play.albumId,
+      title: album ? album.albumTitle : play.albumTitle,
+      artist: album ? album.artist : play.artist,
+      artworkUrl: (album && album.artworkUrl) || play.artworkUrl || "",
+      spotifyUrl: (album && album.spotifyUrl) || play.spotifyUrl || "",
+      count: 0
+    };
+    entry.count += 1;
+    totals.set(play.albumId, entry);
+  });
+  const topAlbums = Array.from(totals.values()).sort(function (a, b) {
+    return b.count - a.count || String(a.title).localeCompare(String(b.title), undefined, { sensitivity: "base" });
+  }).slice(0, 10);
+  if (topAlbums.length === 0) {
+    emptyMessage.textContent = "No plays recorded for this period yet.";
+    return;
   }
-  renderPeriod("statsWeek", "statsWeekEmpty", weekStart);
-  renderPeriod("statsMonth", "statsMonthEmpty", monthStart);
-  renderPeriod("statsYear", "statsYearEmpty", yearStart);
-  renderPeriod("statsAllTime", "statsAllTimeEmpty", null);
-  renderPeriod("statsLastWeek", "statsLastWeekEmpty", lastWeekStart, weekStart);
-  renderPeriod("statsLastMonth", "statsLastMonthEmpty", lastMonthStart, monthStart);
-  renderPeriod("statsLastYear", "statsLastYearEmpty", lastYearStart, yearStart);
+  emptyMessage.textContent = "";
+  topAlbums.forEach(function (album) {
+    const row = document.createElement("li");
+    row.className = "stats-result-row";
+    const thumbnail = album.artworkUrl ? document.createElement("img") : document.createElement("div");
+    if (album.artworkUrl) {
+      thumbnail.className = "stats-thumbnail";
+      thumbnail.src = album.artworkUrl;
+      thumbnail.alt = (album.title || "Album") + " artwork";
+      thumbnail.loading = "lazy";
+      thumbnail.addEventListener("error", function () {
+        const placeholder = document.createElement("div");
+        placeholder.className = "stats-thumbnail-placeholder";
+        placeholder.textContent = "No cover";
+        thumbnail.replaceWith(placeholder);
+      });
+    } else {
+      thumbnail.className = "stats-thumbnail-placeholder";
+      thumbnail.textContent = "No cover";
+    }
+    const info = document.createElement("div");
+    info.className = "stats-result-info";
+    const title = document.createElement("strong");
+    title.textContent = album.title || "Untitled album";
+    const details = document.createElement("span");
+    details.textContent = (album.artist || "Unknown artist") + " - " + album.count + " " +
+      (album.count === 1 ? "play" : "plays");
+    info.append(title, details);
+    row.append(thumbnail, info);
+    list.appendChild(row);
+    if (!album.artworkUrl && album.spotifyUrl) loadStatsThumbnail(album, thumbnail);
+  });
+}
+function loadStatsThumbnail(album, placeholder) {
+  getSpotifyArtwork(album.spotifyUrl).then(function (artworkUrl) {
+    if (!artworkUrl || !placeholder.isConnected) return;
+    const image = document.createElement("img");
+    image.className = "stats-thumbnail";
+    image.src = artworkUrl;
+    image.alt = (album.title || "Album") + " artwork";
+    image.loading = "lazy";
+    image.addEventListener("error", function () {
+      const fallback = document.createElement("div");
+      fallback.className = "stats-thumbnail-placeholder";
+      fallback.textContent = "No cover";
+      image.replaceWith(fallback);
+    });
+    placeholder.replaceWith(image);
+    const albums = getAlbums();
+    const savedAlbum = albums.find(function (item) { return item.id === album.id; });
+    if (savedAlbum && !savedAlbum.artworkUrl) {
+      savedAlbum.artworkUrl = artworkUrl;
+      localStorage.setItem("listeningRoomAlbums", JSON.stringify(albums));
+    }
+  }).catch(function () {});
 }
 function getAlbumFilterValues(album, field) {
   if (["genre", "subgenre", "tags"].includes(field)) return getMetadataValues(album[field]);

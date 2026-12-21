@@ -214,6 +214,12 @@ textarea { min-height: 110px; resize: vertical; }
 .filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
 .filter-option { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 18px; background: #fff4dc; }
 .filter-option input { width: auto; margin: 0; }
+.stats-periods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.stats-period { min-width: 0; margin: 0; padding: 16px; background: white; border-radius: 12px; box-shadow: 0 3px 10px #0001; }
+.stats-period h3 { margin: 0 0 10px; }
+.stats-period ol { margin: 0; padding-left: 24px; }
+.stats-period li { margin: 0 0 8px; line-height: 1.4; }
+.stats-empty { margin: 0; color: #786d5b; }
 .filter-subtitle { margin: 4px 0 8px; font-size: 14px; font-weight: bold; }
 .year-options { margin-bottom: 12px; }
 .specific-years summary { margin: 8px 0; cursor: pointer; font-weight: bold; }
@@ -231,6 +237,7 @@ footer {
   main { margin-top: 22px; }
   button { min-height: 72px; }
   .saved-tools { grid-template-columns: 1fr; gap: 8px; }
+  .stats-periods { grid-template-columns: 1fr; }
   .album-card { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 7px; padding: 9px; }
   .album-cover { width: 48px; height: 48px; }
   .album-cover-placeholder { width: 48px; height: 48px; font-size: 9px; }
@@ -273,6 +280,7 @@ footer {
       <button class="manage" onclick="openManageAlbums()">
         MANAGE ALBUMS
       </button>
+
     </div>
   </section>
 
@@ -313,7 +321,26 @@ footer {
       <button id="chooseFilteredAlbumButton" class="filtered" onclick="chooseFilteredAlbum()">CHOOSE ALBUM</button>
     </div>
 
-    <button class="back-button" onclick="goHome()">
+    <div id="statsPage" class="placeholder" style="display:none;">
+      <p>Play counts saved in this browser.</p>
+      <div id="currentStatsPeriods" class="stats-periods">
+        <section class="stats-period"><h3>This Week</h3><ol id="statsWeek"></ol><p id="statsWeekEmpty" class="stats-empty"></p></section>
+        <section class="stats-period"><h3>This Month</h3><ol id="statsMonth"></ol><p id="statsMonthEmpty" class="stats-empty"></p></section>
+        <section class="stats-period"><h3>This Year</h3><ol id="statsYear"></ol><p id="statsYearEmpty" class="stats-empty"></p></section>
+        <section class="stats-period"><h3>All Time</h3><ol id="statsAllTime"></ol><p id="statsAllTimeEmpty" class="stats-empty"></p></section>
+      </div>
+      <button id="openHistoricalStatsButton" class="filtered" onclick="openHistoricalStats()">HISTORICAL</button>
+      <div id="historicalStatsView" style="display:none;">
+        <button class="current" onclick="showCurrentStats()">BACK TO CURRENT STATS</button>
+        <div class="stats-periods">
+          <section class="stats-period"><h3>Last Week</h3><ol id="statsLastWeek"></ol><p id="statsLastWeekEmpty" class="stats-empty"></p></section>
+          <section class="stats-period"><h3>Last Month</h3><ol id="statsLastMonth"></ol><p id="statsLastMonthEmpty" class="stats-empty"></p></section>
+          <section class="stats-period"><h3>Last Year</h3><ol id="statsLastYear"></ol><p id="statsLastYearEmpty" class="stats-empty"></p></section>
+        </div>
+      </div>
+    </div>
+
+    <button id="screenBackButton" class="back-button" onclick="goHome()">
       ← BACK TO HOME
     </button>
   </section>
@@ -325,6 +352,7 @@ footer {
     <div class="manage-actions">
       <button class="collection" onclick="openAddAlbum()">ADD ALBUM</button>
       <button class="current" onclick="openSavedAlbums()">SAVED ALBUMS</button>
+      <button class="filtered" onclick="openStats()">STATS</button>
     </div>
     <div class="data-actions">
       <button class="all" onclick="exportLibrary()">EXPORT LIBRARY</button>
@@ -880,6 +908,7 @@ function renderAlbums() {
       playLink.rel = "noopener noreferrer";
       playLink.textContent = "PLAY";
       playLink.setAttribute("aria-label", "Play " + (album.albumTitle || "album") + " on Spotify");
+      playLink.addEventListener("click", function () { recordAlbumPlay(index); });
       actions.appendChild(playLink);
     } else {
       const playButton = document.createElement("button");
@@ -977,6 +1006,8 @@ function openScreen(name) {
   document.getElementById("genericScreenContent").style.display = "block";
   document.getElementById("currentAlbumResult").style.display = "none";
   document.getElementById("filteredChoicePicker").style.display = "none";
+  document.getElementById("statsPage").style.display = "none";
+  setScreenBackToHome();
 
   document.getElementById("screenTitle").textContent = name;
 
@@ -1017,6 +1048,8 @@ function openWeightedPicker(category) {
   document.getElementById("screenTitle").textContent = category;
   document.getElementById("genericScreenContent").style.display = "none";
   document.getElementById("filteredChoicePicker").style.display = "none";
+  document.getElementById("statsPage").style.display = "none";
+  setScreenBackToHome();
   document.getElementById("currentAlbumResult").style.display = "block";
   pickAnotherAlbum();
 }
@@ -1030,6 +1063,8 @@ function openFilteredChoice() {
   document.getElementById("screenTitle").textContent = "Filtered Choice";
   document.getElementById("genericScreenContent").style.display = "none";
   document.getElementById("currentAlbumResult").style.display = "none";
+  document.getElementById("statsPage").style.display = "none";
+  setScreenBackToHome();
   document.getElementById("filteredChoicePicker").style.display = "block";
   activePickerCategory = "Filtered Choice";
   renderFilterOptions();
@@ -1037,6 +1072,125 @@ function openFilteredChoice() {
 function showFilterPicker() {
   document.getElementById("currentAlbumResult").style.display = "none";
   document.getElementById("filteredChoicePicker").style.display = "block";
+}
+function openStats() {
+  document.getElementById("appMain").classList.remove("wide-saved-albums");
+  document.getElementById("home").style.display = "none";
+  document.getElementById("screen").style.display = "block";
+  document.getElementById("addAlbum").style.display = "none";
+  document.getElementById("manageAlbums").style.display = "none";
+  document.getElementById("savedAlbums").style.display = "none";
+  document.getElementById("screenTitle").textContent = "Stats";
+  document.getElementById("genericScreenContent").style.display = "none";
+  document.getElementById("currentAlbumResult").style.display = "none";
+  document.getElementById("filteredChoicePicker").style.display = "none";
+  document.getElementById("statsPage").style.display = "block";
+  const backButton = document.getElementById("screenBackButton");
+  backButton.textContent = "BACK TO MANAGE ALBUMS";
+  backButton.onclick = openManageAlbums;
+  document.getElementById("currentStatsPeriods").style.display = "grid";
+  document.getElementById("openHistoricalStatsButton").style.display = "block";
+  document.getElementById("historicalStatsView").style.display = "none";
+  renderStats();
+}
+function openHistoricalStats() {
+  document.getElementById("currentStatsPeriods").style.display = "none";
+  document.getElementById("openHistoricalStatsButton").style.display = "none";
+  document.getElementById("historicalStatsView").style.display = "block";
+}
+function showCurrentStats() {
+  document.getElementById("historicalStatsView").style.display = "none";
+  document.getElementById("currentStatsPeriods").style.display = "grid";
+  document.getElementById("openHistoricalStatsButton").style.display = "block";
+}
+function setScreenBackToHome() {
+  const backButton = document.getElementById("screenBackButton");
+  backButton.textContent = "← BACK TO HOME";
+  backButton.onclick = goHome;
+}
+function getPlayHistory() {
+  try {
+    const history = JSON.parse(localStorage.getItem("listeningRoomPlayHistory")) || [];
+    return Array.isArray(history) ? history : [];
+  } catch (error) {
+    return [];
+  }
+}
+function createAlbumId() {
+  return window.crypto && typeof window.crypto.randomUUID === "function"
+    ? window.crypto.randomUUID()
+    : "album-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+}
+function recordAlbumPlay(albumIndex) {
+  const albums = getAlbums();
+  const album = albums[albumIndex];
+  if (!album || !album.spotifyUrl) return;
+  if (!album.id) {
+    album.id = createAlbumId();
+    localStorage.setItem("listeningRoomAlbums", JSON.stringify(albums));
+  }
+  const history = getPlayHistory();
+  history.push({
+    albumId: album.id,
+    albumTitle: album.albumTitle || "Untitled album",
+    artist: album.artist || "Unknown artist",
+    playedAt: new Date().toISOString()
+  });
+  localStorage.setItem("listeningRoomPlayHistory", JSON.stringify(history));
+}
+function renderStats() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const lastWeekStart = new Date(weekStart);
+  lastWeekStart.setDate(weekStart.getDate() - 7);
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const yearStart = new Date(now.getFullYear(), 0, 1);
+  const lastYearStart = new Date(now.getFullYear() - 1, 0, 1);
+  const albumsById = new Map(getAlbums().filter(function (album) { return album.id; }).map(function (album) { return [album.id, album]; }));
+  const history = getPlayHistory();
+
+  function renderPeriod(listId, emptyId, startDate, endDate) {
+    const list = document.getElementById(listId);
+    const emptyMessage = document.getElementById(emptyId);
+    list.replaceChildren();
+    const totals = new Map();
+    history.forEach(function (play) {
+      const playedAt = new Date(play.playedAt);
+      if (!play.albumId || Number.isNaN(playedAt.getTime()) || playedAt > now || (startDate && playedAt < startDate) || (endDate && playedAt >= endDate)) return;
+      const album = albumsById.get(play.albumId);
+      const entry = totals.get(play.albumId) || {
+        title: album ? album.albumTitle : play.albumTitle,
+        artist: album ? album.artist : play.artist,
+        count: 0
+      };
+      entry.count += 1;
+      totals.set(play.albumId, entry);
+    });
+    const topAlbums = Array.from(totals.values()).sort(function (a, b) {
+      return b.count - a.count || String(a.title).localeCompare(String(b.title), undefined, { sensitivity: "base" });
+    }).slice(0, 10);
+    if (topAlbums.length === 0) {
+      emptyMessage.textContent = "No plays recorded for this period yet.";
+      return;
+    }
+    emptyMessage.textContent = "";
+    topAlbums.forEach(function (album) {
+      const row = document.createElement("li");
+      row.textContent = (album.title || "Untitled album") + " - " + (album.artist || "Unknown artist") +
+        " (" + album.count + " " + (album.count === 1 ? "play" : "plays") + ")";
+      list.appendChild(row);
+    });
+  }
+  renderPeriod("statsWeek", "statsWeekEmpty", weekStart);
+  renderPeriod("statsMonth", "statsMonthEmpty", monthStart);
+  renderPeriod("statsYear", "statsYearEmpty", yearStart);
+  renderPeriod("statsAllTime", "statsAllTimeEmpty", null);
+  renderPeriod("statsLastWeek", "statsLastWeekEmpty", lastWeekStart, weekStart);
+  renderPeriod("statsLastMonth", "statsLastMonthEmpty", lastMonthStart, monthStart);
+  renderPeriod("statsLastYear", "statsLastYearEmpty", lastYearStart, yearStart);
 }
 function getAlbumFilterValues(album, field) {
   if (["genre", "subgenre", "tags"].includes(field)) return getMetadataValues(album[field]);
@@ -1242,11 +1396,13 @@ function showWeightedAlbumPick(eligibleAlbums, category) {
   const playLink = document.getElementById("playPickedAlbum");
   if (chosen.album.spotifyUrl) {
     playLink.href = chosen.album.spotifyUrl;
+    playLink.onclick = function () { recordAlbumPlay(chosen.index); };
     playLink.classList.remove("pick-play-disabled");
     playLink.removeAttribute("aria-disabled");
     playLink.title = "Play on Spotify";
   } else {
     playLink.removeAttribute("href");
+    playLink.onclick = function (event) { event.preventDefault(); };
     playLink.classList.add("pick-play-disabled");
     playLink.setAttribute("aria-disabled", "true");
     playLink.title = "Add a Spotify album link to enable playback";
@@ -1373,6 +1529,7 @@ async function addAlbum(returnToHome) {
   }
   ["genre", "subgenre", "tags"].forEach(addMetadataValue);
 const album = {
+  id: editingAlbumIndex === null ? createAlbumId() : (albums[editingAlbumIndex].id || createAlbumId()),
   artist: artist,
   albumTitle: albumTitle,
   spotifyUrl: spotifyUrl,
